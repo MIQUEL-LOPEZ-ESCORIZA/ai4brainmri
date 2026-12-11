@@ -1,6 +1,5 @@
 # The 178 FreeSurfer features listed in the paper's Supplementary Table (Brain anatomical features).
-# One per line, in the paper's order. NOTE: 'supramarginal_SurfArea' appears twice in the paper's table
-# (so there are 177 unique names); the duplicate is kept here commented out. See README.md.
+# One per line, in the paper's order.
 Right-VentralDC_Volume_mm3
 CC_Posterior_Volume_mm3
 3rd-Ventricle_Volume_mm3
@@ -116,7 +115,6 @@ fusiform_SurfArea
 cuneus_SurfArea
 precuneus_SurfArea
 lateraloccipital_SurfArea
-# duplicate in paper: supramarginal_SurfArea
 superiorfrontal_SurfArea
 inferiorparietal_SurfArea
 superiorparietal_SurfArea
@@ -131,6 +129,7 @@ insula_ThickAvg
 transversetemporal_ThickAvg
 temporalpole_ThickAvg
 frontalpole_ThickAvg
+supramarginal_ThickAvg
 superiortemporal_ThickAvg
 superiorparietal_ThickAvg
 superiorfrontal_ThickAvg

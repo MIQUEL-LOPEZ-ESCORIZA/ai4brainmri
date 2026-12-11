@@ -21,8 +21,7 @@ in the shared schema, so its results can be compared with the ViTs using
      `n_estimators ∈ {10, 50, 100}`, `max_depth ∈ {5, 10, 20}`, `criterion ∈ {gini, entropy}`.
      `train_fraction` reproduces the 10% / 30% / 100% training-size experiment.
 
-Note: `supramarginal_SurfArea` appears twice in the paper's feature table, so the file lists it
-once. For 15 regions the table also lists a `<region>_CortexThickness` feature next to
+Note: for 15 regions the table also lists a `<region>_CortexThickness` feature next to
 `<region>_ThickAvg`. These features are kept in the list but are not derived until their original
 definition is filled in (`extract_freesurfer_features.py` reports them as missing; run with
 `--allow-missing` until then).
