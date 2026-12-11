@@ -63,6 +63,11 @@
 \usepackage{placeins}
 \usepackage[normalem]{ulem}
 \graphicspath{{figures/}{paper/figures/}}
+\usepackage{etoolbox}% layout: keep the keywords on the title page
+\makeatletter
+\patchcmd{\@maketitle}{\removelastskip\vskip24pt}{\removelastskip\vskip12pt}{}{}
+\patchcmd{\@maketitle}{\removelastskip\vskip24pt}{\removelastskip\vskip12pt}{}{}
+\makeatother
 
 %%%% Revision highlighting (Scientific Reports resubmission) %%%%
 % New or rewritten text is blue, removed text is struck through in red.
@@ -236,6 +241,15 @@ In summary, this comparative study demonstrates that explicit anatomical feature
 % }\label{fig:neurovision_overview}
 % \end{figure}
 
+
+
+
+
+
+\section*{Results}\label{result}
+
+Figure~\ref{fig:overview} provides an overview of the study. We compare the following AI models, adapted to process 3D MRI scans, across different tasks. The models are chosen to represent the main current approaches for image classification and segmentation in data-driven computer vision.   
+
 \begin{table}[t]
 \caption{Datasets used to build the pretraining cohort, and the training and evaluation cohorts for each task in the study.\rev{ Scans and participants are counted after FreeSurfer quality control. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites.}}
 \label{tab:datasets}
@@ -265,17 +279,12 @@ ATLAS & 655 & \revdel{33}\rev{655$^{\dagger}$} & NA & NA & 1445 ± 124 \\ \hline
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]%
+\begin{figure}[p]%
 \centering
 \includegraphics[width=0.95\linewidth,height=0.78\textheight,keepaspectratio]{figures/fig2-dementia-and-disease.png}
 \caption{\textbf{Performance comparison across diagnostic and segmentation tasks.} Alzheimer's disease was evaluated on an internal ADNI test cohort and seven external cohorts (NACC, AIBL, MIRIAD, OASIS 1-4); ASP ViT achieved the highest macro-AUC in most cohorts, significantly above the CNN and anatomical logistic regression only for OASIS 2. Parkinson's disease (PPMI): the Pretrained ViT reached the highest AUC, significantly above BrainIAC only. \rev{Epilepsy (OpenNeuro): ASP ViT reached the highest AUC, with no significant differences;} its estimated probabilities are also shown for EPISURG, an \rev{external} set with only epilepsy cases. The CNN could not be applied to epilepsy due to limited training data. IDH mutation (UCSF-PDGM): ASP ViT yielded the highest AUC, without significant differences. Segmentation: the U-Net achieved the highest Dice score for adult gliomas (BraTS 2023) and the Pretrained ViT for stroke lesions (ATLAS R2.0), significant only relative to UNETR. Overall, no \rev{consistent} significant differences were observed between the pretrained ViTs, CNNs and anatomical models. \rev{ViTs use LoRA (Parkinson's disease and IDH mutation: linear probing). Error bars are 95\% bootstrap confidence intervals; differences are called significant when the intervals do not overlap.}\revnote{Figure edited: epilepsy ASP ViT bar changed from 0.640 (full finetuning) to 0.751 (LoRA). Its error bar was shifted with the bar and must be replaced with the LoRA confidence interval}
 } \label{fig:disease-results}
 \end{figure}
-
-
-\section*{Results}\label{result}
-
-Figure~\ref{fig:overview} provides an overview of the study. We compare the following AI models, adapted to process 3D MRI scans, across different tasks. The models are chosen to represent the main current approaches for image classification and segmentation in data-driven computer vision.   
 
 \begin{itemize}
 \item Linear \revdel{logistic-regression }models \rev{(logistic regression for diagnosis, linear regression for brain age)} based on anatomical features consisting of 178 volumes\rev{, surface areas and cortical thicknesses} \revdel{and surfaces }of brain regions (denoted Anatomical in the figures).
@@ -313,7 +322,7 @@ The best-performing age-estimation model was also applied to mildly-cognitively 
 }
 
 
-\begin{figure}[tp!]%
+\begin{figure}[p]%
 \centering
   \includegraphics[width=0.95\linewidth,height=0.79\textheight,keepaspectratio]{figures/fig3-Age-result.png}
 \caption{\textbf{\rev{Brain} age estimation performance across internal and external cohorts.} The ASP ViT model demonstrates superior performance, achieving a mean absolute error (MAE) of 2.54 years in the internal test cohort (a) and 4.19 years in both the NACC (b) and ADNI (c) external test cohorts. While the Pretrained ViT maintains competitive performance on the internal cohort with an MAE only 0.35 years greater than the ASP ViT, this performance gap widens to over 1 year in the external cohorts. \revdel{Logistic}\rev{The anatomical linear} regression \rev{model} underperforms relative to the ViT-based approaches by a margin of \rev{about} 1 to \revdel{2}\rev{2.5} years, though it consistently outperforms the CNN. These performance comparisons remain stable when the data is stratified by sex and age. Age-based stratification reveals more pronounced errors for individuals over 80, a demographic less represented in the training and pretraining datasets. When the best-performing model (ASP ViT) is applied to clinical populations, age estimates for dementia patients from the NACC (b) and ADNI (c) datasets are consistently higher than their \revdel{biological}\rev{chronological} age across most age intervals.
@@ -443,7 +452,7 @@ Figure \ref{fig:ASP}(c) reports the performance of the decoder for the different
 % We train the segmentation model for 400 epochs with a batch size of 16 per GPU. We used the BCE(Binary Cross Entropy) loss as the objective. The optimizer is AdamW ($\beta_{1} = 0.9$, $\beta_{2} = 0.95$, weight decay = 0.04), with a base learning rate of $5\times10^{-4}$. Learning rate scheduling uses cosine annealing with linear warm-up over the first 5 epochs. When using 100\% of the data, convergence is observed at around 200 epochs, requiring approximately one month of training on a single 42GB NVIDIA RTX8000 GPU.\\
 
 
-\begin{figure}[h]
+\begin{figure}[p]
   \centering
   \includegraphics[width=1\linewidth]{figures/seg_mae.png}
 \caption{\textbf{a. Prompt-based segmentation architecture}. The input consists of an image and a brain region index, which is used to retrieve the corresponding brain region embedding. This embedding is added to the image representation, and the combined features are passed through a lightweight decoder to predict the segmentation mask for the specified region. \textbf{b. Linear‑probe accuracy/$R^{2}$} on \revdel{six}\rev{eight} target variables—two global attributes (age, gender) and \revdel{four}\rev{six} region‑specific volumetric measures—tracked over pre‑training epochs. The differences in overall accuracy across regions arise because some regions are inherently easier to predict than others. For example, cortex volume tends to be more accurately \revdel{segmented}\rev{predicted} due to its larger size and higher contrast, compared to smaller and less distinct regions like the hippocampus. For demographic statistics the same happens. Gender is easier to infer than age since it is a binary attribute, while age requires finer-grained regression. \textbf{c\revdel{–d}. Validation IoU by Brain Region.} Regional performance varies based on anatomical complexity; for instance, the superior frontal cortex's \revdel{small}\rev{thin, highly folded}\revdel{,} \revdel{irregular }geometry results in lower IoU, whereas the smoother, more consistent morphology of the pallidum allows for higher segmentation accuracy. \rev{\textbf{d. Segmentation examples} for the superior frontal cortex and the pallidum.} \textbf{e. ASP training ablation.} Age-estimation performance for different ASP training variants on the external NACC cohort. The full ASP model achieves the lowest error, while removing alternating MAE updates, removing encoder freezing, using MAE alone, or training from scratch reduces performance. Detailed results are provided in Appendix Section~\ref{ablation_study}.}
