@@ -8,7 +8,7 @@ data:
   test_csv: /path/to/data/ADNI_NACC_AIBL_OASIS1234_MIRIAD_diagnosis_test.csv
   cohort_col: source_dataset # per-cohort breakdown: ADNI, NACC, AIBL, OASIS1-4, MIRIAD
   batch_size: 64
-  subject_col: subject_id # participant-level bootstrap
+  subject_col: subject_id # retained in outputs; bootstrap_unit defaults to scan (paper analysis)
 
 predictions_csv: results/predictions/ad_diagnosis_asp.csv # input to analysis/compare_models.py
 

@@ -104,8 +104,9 @@ def main() -> None:
     raw_labels, preds = predict(encoder, head, loader, config, device)
 
     test_df = pd.read_csv(config.data.test_csv)
-    groups = test_df[config.data.subject_col].to_numpy() if config.data.subject_col else None
-    report("overall", raw_labels, preds, config, groups)
+    participant_ids = test_df[config.data.subject_col].to_numpy() if config.data.subject_col else None
+    bootstrap_groups = participant_ids if config.data.bootstrap_unit == "participant" else None
+    report("overall", raw_labels, preds, config, bootstrap_groups)
 
     if config.predictions_csv:
         df = pd.read_csv(config.data.test_csv)
@@ -124,7 +125,7 @@ def main() -> None:
         for cohort in sorted(df[config.data.cohort_col].dropna().unique()):
             mask = (df[config.data.cohort_col] == cohort).to_numpy()
             report(str(cohort), raw_labels[mask], preds[mask], config,
-                   None if groups is None else groups[mask])
+                   None if bootstrap_groups is None else bootstrap_groups[mask])
 
 
 if __name__ == "__main__":

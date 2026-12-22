@@ -24,9 +24,11 @@ Augmentation: random 128³ crop and intensity shift during training. At test tim
 crop for classification/regression, or sliding-window inference over the full volume for segmentation.
 
 Evaluation (`evaluate.py`, `linear_probe.py`, `segmentation/train_segmentation.py`) reports
-bootstrap 95% CIs. When `data.subject_col` is set, participants are resampled (all scans of a
-participant together), and per-scan predictions are written to `predictions_csv` for the paired
-model comparison in `analysis/compare_models.py`.
+scan-level bootstrap 95% CIs, matching the manuscript's reported analysis. Participant IDs are
+retained in `predictions_csv`; setting `data.bootstrap_unit: participant` enables an optional
+cluster-bootstrap sensitivity analysis in which all scans from a sampled participant are kept
+together. `analysis/compare_models.py` provides a separate paired participant-level robustness
+comparison and is not the procedure underlying the manuscript's significance statements.
 
 ---
 
@@ -171,19 +173,21 @@ downstream/jobs/finetune/ad_diagnosis_train.sh`) — see `jobs/README.md`.
 - **Gradient clipping only touches the encoder's gradients**, not the head's — matches
   `engine_finetune.py`'s `clip_grad_norm_(model.parameters(), ...)` call, which never included
   the classifier.
-- **Epilepsy has no held-out validation split** — `configs/finetune/epilepsy_train.yaml` points
-  `val_csv` at the same file as `train_csv`, because the original repo does too (the training
-  cohort, n=82, was too small for a real split). Not best practice, but faithful to what the
-  original numbers were actually produced from.
+- **Epilepsy has no independent validation split** — `configs/finetune/epilepsy_train.yaml`
+  points `val_csv` at the same file as `train_csv`, because the original analysis reused the
+  82-participant training cohort for checkpoint monitoring. The held-out 81-participant
+  OpenNeuro test cohort and EPISURG external cohort are used only for final evaluation.
 
 ## Evaluation methodology
 
 `metrics.py` ports three things from the original repo's analysis notebooks, applied uniformly
 by `evaluate.py` and `linear_probe.py`:
 
-- **Bootstrap confidence intervals** (`bootstrap_ci`) — 1000 resamples, 95% CI, percentile
-  method. Matches `notebooks/confidence_interval.ipynb`'s `add_bootstrap_CI`, which is what backs
-  every "difference is/isn't statistically significant" claim in the paper.
+- **Bootstrap confidence intervals** (`bootstrap_ci`) — 1000 scan-level resamples, 95% CI,
+  percentile method. This matches `notebooks/confidence_interval.ipynb`'s `add_bootstrap_CI`,
+  which backs every "difference is/isn't statistically significant" claim in the paper. An
+  optional participant-level cluster bootstrap is available by setting
+  `data.bootstrap_unit: participant`; it is a sensitivity analysis, not the reported procedure.
 - **The 3-way pairwise AD-diagnosis macro-AUC** (`pairwise_ad_aucs`) — AD-vs-CN, AD-vs-MCI,
   MCI-vs-CN, each its own bootstrap-CI'd AUC, macro-averaged. Matches
   `notebooks/eval_vit_AD_results (1).ipynb` / `example_get_metrics_AD.ipynb`'s `calc_aucs`,

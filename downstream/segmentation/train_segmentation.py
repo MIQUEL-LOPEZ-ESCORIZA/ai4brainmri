@@ -14,7 +14,7 @@ Paper protocol (Methods + Supplementary):
   Baselines: UNETR and U-Net trained from scratch.
 - AdamW, 150 epochs, random 128^3 crops (positive/negative-balanced around the lesion) for
   training, sliding-window inference over the full volume for validation and testing.
-- Metric: per-scan Dice, mean with participant-level bootstrap 95% CI.
+- Metric: per-scan Dice, mean with scan-level bootstrap 95% CI (the reported analysis).
 
 Usage:
     python -m downstream.segmentation.train_segmentation --cfg downstream/configs/segmentation/brats_asp.yaml
@@ -123,13 +123,14 @@ def main() -> None:
 
     test_df = pd.read_csv(cfg["test_csv"])
     dice = per_scan_dice(model, make_loader(cfg["test_csv"], cfg, "test"), config.roi, device)
-    groups = test_df[cfg["subject_col"]].to_numpy() if cfg.get("subject_col") else None
+    participant_ids = test_df[cfg["subject_col"]].to_numpy() if cfg.get("subject_col") else None
+    groups = participant_ids if cfg.get("bootstrap_unit", "scan") == "participant" else None
     result = bootstrap_ci(lambda y, p: float(np.mean(p)), np.zeros_like(dice), dice, groups=groups)
     print(f"[test] Dice={format_result(result)}  (n={len(dice)} scans)")
     if cfg.get("predictions_csv"):
         out = pd.DataFrame({"scan": test_df[cfg["img_path_col"]], "label": 1.0, "prediction": dice})
         if cfg.get("subject_col"):
-            out[cfg["subject_col"]] = groups
+            out[cfg["subject_col"]] = participant_ids
         Path(cfg["predictions_csv"]).parent.mkdir(parents=True, exist_ok=True)
         out.to_csv(cfg["predictions_csv"], index=False)
 

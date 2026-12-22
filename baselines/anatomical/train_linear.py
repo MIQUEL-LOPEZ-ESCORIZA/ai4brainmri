@@ -100,7 +100,8 @@ def main() -> None:
     x_test, y_test = test[features].to_numpy(float), test[label].to_numpy(float)
     pred = search.predict(x_test) if task == "regression" else search.predict_proba(x_test)[:, 1]
 
-    test_groups = test[subject].to_numpy() if subject else None
+    participant_ids = test[subject].to_numpy() if subject else None
+    test_groups = participant_ids if cfg.get("bootstrap_unit", "scan") == "participant" else None
     for name, mask in [("overall", np.ones(len(test), bool))] + (
         [(c, (test[cohort] == c).to_numpy()) for c in sorted(test[cohort].unique())] if cohort else []
     ):

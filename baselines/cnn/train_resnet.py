@@ -98,7 +98,8 @@ def main() -> None:
     _, y, out = run_epoch(model, loader(cfg, cfg["test_csv"], "test"), criterion, device)
     pred = out if task == "regression" else 1 / (1 + np.exp(-out))
     subject, cohort = cfg.get("subject_col", ""), cfg.get("cohort_col", "")
-    groups = test_df[subject].to_numpy() if subject else None
+    participant_ids = test_df[subject].to_numpy() if subject else None
+    groups = participant_ids if cfg.get("bootstrap_unit", "scan") == "participant" else None
     splits = [("overall", np.ones(len(y), bool))]
     if cohort:
         splits += [(c, (test_df[cohort] == c).to_numpy()) for c in sorted(test_df[cohort].unique())]

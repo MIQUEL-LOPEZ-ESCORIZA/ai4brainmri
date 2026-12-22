@@ -18,7 +18,7 @@ T1-weighted brain MRI:
 3. **Pretrained vision transformers**: a 3D ViT-B pretrained by masked autoencoding (MAE) on
    ~70,000 scans, adapted to each task with LoRA.
 
-We compare them across seven clinical tasks and 18 public datasets (~96,000 scans from ~80,000
+We compare them across seven clinical tasks and 18 open and controlled-access research datasets (~96,000 scans from ~80,000
 participants). The tasks are Alzheimer's disease diagnosis (internal plus seven external cohorts),
 Parkinson's disease, epilepsy, tumor IDH mutation, whole-tumor segmentation, stroke-lesion
 segmentation, and brain age.
@@ -48,7 +48,7 @@ paper, as listed in the table below.
 | Results: segmentation tasks | UNETR decoder on the LoRA-adapted ViT; UNETR and U-Net baselines | `downstream/segmentation/` | `downstream/configs/segmentation/` |
 | Methods: Linear models with anatomical features | Logistic/linear regression on 178 features (soft AD labels); random-forest comparison | [`baselines/anatomical/`](baselines/README.md) | `baselines/configs/anatomical_*.yaml` |
 | Methods: Convolutional neural networks | ResNet-18 (SGD, lr 0.01, ≤60 epochs, early stopping) | [`baselines/cnn/`](baselines/README.md) | `baselines/configs/cnn_*.yaml` |
-| Methods: Statistical analysis | Participant-level bootstrap CIs; paired bootstrap differences between models with Holm correction | `downstream/metrics.py`, `analysis/compare_models.py` | — |
+| Methods: Statistical analysis | Scan-level bootstrap CIs (reported analysis); optional participant-level paired robustness comparisons with Holm correction | `downstream/metrics.py`, `analysis/compare_models.py` | — |
 
 ## Installation
 
@@ -61,8 +61,9 @@ FreeSurfer 7.4.1 and `dcm2niix` are needed only for preprocessing.
 
 ## Data
 
-All 18 datasets are public, but each is available only to qualified researchers who apply to its
-consortium. No data or derived per-subject files are distributed here. See
+The study uses both open and controlled-access third-party datasets. Controlled datasets are
+available only to eligible researchers through their respective repositories, and their data-use
+agreements prohibit redistribution. No data or derived per-subject files are distributed here. See
 [`data/README.md`](data/README.md) for each dataset's role and access link, the exact train/test
 protocol per task, and the CSV schema every script expects.
 

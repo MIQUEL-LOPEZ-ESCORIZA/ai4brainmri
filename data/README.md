@@ -1,9 +1,11 @@
 # Data
 
 No imaging data, clinical tables or per-subject derived files are distributed with this
-repository. Every dataset is public, but access requires a separate application to its consortium
-(data-use agreements forbid redistribution). This file documents what the paper used and how each
-cohort enters the pipeline, so the experiments can be rebuilt from the original sources.
+repository. The study uses both open and controlled-access third-party datasets. Controlled
+resources require registration or application to their respective repositories, and their
+data-use agreements prohibit unauthorized redistribution. This file documents what the paper used
+and how each cohort enters the pipeline, so the experiments can be rebuilt from the original
+sources.
 
 ## Datasets
 
@@ -11,7 +13,7 @@ Counts are after FreeSurfer quality control (scans whose `recon-all -autorecon1`
 
 | Dataset | Role in the paper | Scans | Participants | Access |
 |---|---|---:|---:|---|
-| UK Biobank | Pretraining; brain-age training; internal brain-age test (holdout) | 67,294 | 62,665 | https://www.ukbiobank.ac.uk (application 166231) |
+| UK Biobank | Pretraining; brain-age training; internal brain-age monitoring/evaluation holdout | 67,294 | 62,665 | https://www.ukbiobank.ac.uk (application 166231) |
 | HCP (Aging + Development) | Pretraining; brain-age training | 1,350 | 1,350 | https://www.humanconnectome.org (NDA) |
 | CamCAN | Pretraining; brain-age training | 653 | 653 | https://cam-can.org |
 | IXI | Pretraining; brain-age training | 581 | 581 | https://brain-development.org/ixi-dataset/ |
@@ -30,7 +32,7 @@ Counts are after FreeSurfer quality control (scans whose `recon-all -autorecon1`
 Pretraining cohort: UKBB + HCP + CamCAN + IXI = 69,878 scans from 65,249 participants. The UKBB
 holdout (10% of UKBB participants, 6,950 scans) is excluded from MAE and ASP optimization. It was
 used to track linear-probe metrics during pretraining (not for checkpoint or model selection) and
-is the internal brain-age test cohort. None of the downstream cohorts are in the pretraining set.
+is the internal brain-age monitoring/evaluation cohort. None of the downstream cohorts are in the pretraining set.
 
 ## Train/test protocol per task
 
@@ -42,11 +44,11 @@ that no group appears in two splits.
 |---|---|---|---|---|
 | Alzheimer's diagnosis | ADNI, 1,453 participants (10% of them for validation) | ADNI, 364 participants | NACC, AIBL, OASIS-1/2/3/4, MIRIAD (all participants) | CN = 0, MCI = 0.5, AD = 1; metric: macro-AUC of AD-vs-CN, AD-vs-MCI, MCI-vs-CN |
 | Parkinson's disease | PPMI, 1,572 scans | PPMI, 460 scans | — | PD diagnosis (PDDXDATE) vs. control |
-| Epilepsy | OpenNeuro, 82 participants | OpenNeuro, 81 participants | EPISURG patients (n=268) + OpenNeuro test controls as negatives | FCD/epilepsy = 1, control = 0 |
+| Epilepsy | OpenNeuro, 82 participants; the same training cohort is used for checkpoint monitoring because no independent validation subset was created | OpenNeuro, 81 participants | EPISURG patients (n=268) + OpenNeuro test controls as negatives | FCD/epilepsy = 1, control = 0 |
 | IDH mutation | UCSF-PDGM, 80% of participants | UCSF-PDGM, 20% of participants | — | any IDH mutation vs. wild type; T1 and T1-CE are separate samples, predictions averaged per participant |
 | Whole-tumor segmentation | BraTS, 1,000 participants (also a 10% subset) | BraTS, 251 participants | — | labels 1+2+3; T1 and T1-CE used for training, T1-CE for testing |
 | Stroke-lesion segmentation | ATLAS, 21 sites (355 scans) | ATLAS, 12 sites (300 scans) | — | manual lesion mask |
-| Brain age | Healthy UKBB (excluding the holdout and 274 participants with CNS or neurocognitive ICD-10 codes) + HCP + CamCAN + IXI | UKBB holdout, 6,950 scans | Healthy ADNI (n=2,791) and NACC (n=1,136) participants under 90 | chronological age at scan |
+| Brain age | Healthy UKBB (excluding the holdout and 274 participants with CNS or neurocognitive ICD-10 codes) + HCP + CamCAN + IXI | UKBB monitoring/evaluation holdout, 6,950 scans | Healthy ADNI (n=2,791) and NACC (n=1,136) participants under 90 | chronological age at scan |
 
 BrainIAC is not evaluated on Alzheimer's diagnosis because its pretraining data include several of
 our external AD cohorts.

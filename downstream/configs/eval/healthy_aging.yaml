@@ -1,12 +1,12 @@
 # Final evaluation of the healthy_aging_train.yaml checkpoint on the internal UK Biobank
-# held-out test cohort. Reports bootstrap-CI'd Pearson correlation, MAE, and MSE -- matches
+# monitoring/evaluation holdout. Reports bootstrap-CI'd Pearson correlation, MAE, and MSE -- matches
 # notebooks/healthy_aging_evaluation.ipynb (cell 3).
 task_name: healthy_aging_eval
 
 data:
   test_csv: /path/to/data/healthy_aging_test.csv
   batch_size: 64
-  subject_col: subject_id # participant-level bootstrap
+  subject_col: subject_id # retained in outputs; bootstrap_unit defaults to scan (paper analysis)
 
 predictions_csv: results/predictions/healthy_aging_asp.csv # input to analysis/compare_models.py
 

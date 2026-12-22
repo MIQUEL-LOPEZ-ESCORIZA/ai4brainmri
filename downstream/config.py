@@ -25,10 +25,11 @@ class DataConfig:
     # evaluate.py only: break results down by this column's unique values in addition to the
     # overall metric (e.g. "source_dataset" -> per-cohort AD-diagnosis AUCs). Empty = no breakdown.
     cohort_col: str = ""
-    # Participant identifier. When set, bootstrap CIs resample *participants* (all scans of a
-    # resampled participant are kept together) instead of individual scans, and evaluate.py
-    # writes it into the predictions CSV so that stats/compare_models.py can pair models.
+    # Participant identifier written to prediction outputs and used for split/group checks.
     subject_col: str = ""
+    # Bootstrap unit for reported uncertainty: "scan" reproduces the manuscript; "participant"
+    # enables the optional cluster-bootstrap robustness analysis.
+    bootstrap_unit: str = "scan"
 
     # --- linear_probe.py only, below ---
     # Some linear-probe tasks (Parkinson's, epilepsy) don't have their own image folder -- they

@@ -1,6 +1,8 @@
-"""Paired, participant-level bootstrap comparison of models evaluated on the same test cohort.
+"""Optional paired, participant-level robustness comparison of models on the same test cohort.
 
-This is the statistical procedure described in the paper's "Statistical analysis" section:
+The manuscript reports scan-level percentile-bootstrap confidence intervals and calls differences
+significant when those intervals do not overlap. This separate utility provides a stricter,
+optional sensitivity analysis:
 
 1. Every model is scored on the *same* scans (per-scan predictions written by
    `downstream/evaluate.py`, `downstream/linear_probe.py`, `baselines/*`, all with the same

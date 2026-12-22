@@ -123,8 +123,9 @@ def main() -> None:
         preds = model.predict_proba(test_x)[:, 1]
 
     test_df = pd.read_csv(config.data.test_csv)
-    subjects = test_df[config.data.subject_col].to_numpy() if config.data.subject_col else None
-    result = score(test_y, preds, test_groups, config.model.num_classes, subjects)
+    participant_ids = test_df[config.data.subject_col].to_numpy() if config.data.subject_col else None
+    bootstrap_groups = participant_ids if config.data.bootstrap_unit == "participant" else None
+    result = score(test_y, preds, test_groups, config.model.num_classes, bootstrap_groups)
     metric_name = "MAE" if config.model.num_classes == 1 else "AUROC"
     print(f"test {metric_name}: {format_result(result)}")
 

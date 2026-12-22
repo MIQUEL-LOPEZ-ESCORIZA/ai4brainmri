@@ -102,7 +102,7 @@
 
 \begin{document}
 
-\title[Article Title]{
+\title[Anatomical and Learned Features in Structural Brain MRI]{
 Comparative Study of Anatomical and Learned Features in AI Models for Structural Brain MRI%From Anatomical to Learned Features and Back: A Comparative Study of AI Models for Structural Brain MRI  
 %Anatomy Guided Pre-Training for Structural Brain MRI
 }
@@ -153,7 +153,7 @@ Comparative Study of Anatomical and Learned Features in AI Models for Structural
 %%================================%%
 
 
-\abstract{ Artificial intelligence (AI) models for structural brain MRI obtain their features in three main ways: (1) computation of anatomical volumes, surface areas and cortical thicknesses, (2) supervised learning with convolutional neural networks (CNNs), and (3) self-supervised pretraining of vision transformer (ViT) foundation models followed by task-specific adaptation. We compare these paradigms on seven clinical tasks using 18 publicly available datasets comprising more than 96,000 T1-weighted MRI scans from approximately 80,000 participants, with evaluation on internal and external cohorts. A linear model based on anatomical features is competitive with CNNs and with ViTs pretrained on tens of thousands of scans across the diagnostic tasks. We further show that ViTs progressively encode anatomical information during self-supervised pretraining. Building on this observation, we propose Anatomy Segmentation Pretraining (ASP), which continues the pretraining of a masked-autoencoder ViT with brain-region segmentation as an auxiliary task. ASP performs on par with the other models on the diagnostic tasks and yields the most accurate brain age estimates, with the largest gains on two external cohorts. Our results establish anatomical features as a strong, interpretable baseline for structural MRI and indicate that explicit anatomical supervision can improve neuroimaging foundation models.}
+\abstract{ Artificial intelligence (AI) models for structural brain MRI obtain their features in three main ways: (1) computation of anatomical volumes, surface areas and cortical thicknesses, (2) supervised learning with convolutional neural networks (CNNs), and (3) self-supervised pretraining of vision transformer (ViT) foundation models followed by task-specific adaptation. We compare these paradigms on seven clinical tasks using 18 open and controlled-access research datasets comprising more than 96,000 T1-weighted MRI scans from approximately 80,000 participants, with evaluation on internal and external cohorts. A linear model based on anatomical features is competitive with CNNs and with ViTs pretrained on tens of thousands of scans across the diagnostic tasks. We further show that ViTs progressively encode anatomical information during self-supervised pretraining. Building on this observation, we propose Anatomy Segmentation Pretraining (ASP), which continues the pretraining of a masked-autoencoder ViT with brain-region segmentation as an auxiliary task. ASP performs on par with the other models on the diagnostic tasks and yields the most accurate brain age estimates, with the largest gains on two external cohorts. Our results establish anatomical features as a strong, interpretable baseline for structural MRI and indicate that explicit anatomical supervision can improve neuroimaging foundation models.}
 \keywords{Deep learning, pretraining, neuroimaging, brain anatomy, segmentation}
 
 %%\pacs[JEL Classification]{D8, H51}
@@ -176,7 +176,7 @@ Comparative Study of Anatomical and Learned Features in AI Models for Structural
 Advances in machine learning and computer vision have exerted a major influence on neuroimaging over the past two decades. Initially, these models relied on hand-engineered features, such as hippocampal volume or cortical thickness, combined with classical statistical models (e.g. logistic regression or support vector machines)~\citep{kloppel2008automatic, wee2012identification,popuri2020using, hwang2022disentangling}. Subsequently, modern convolutional neural networks (CNNs) enabled automatic learning of complex features, which are challenging to interpret anatomically, but achieved strong performance for a variety of neuroimaging tasks ~\citep{payan2015predictingalzheimersdiseaseneuroimaging, basaia2019automated, chang2018deep, havaei2017brain}. More recently, foundation models based on vision transformers (ViTs) ~\citep{dosovitskiy2020image} are able to learn features from vast unlabeled datasets~\citep{caron2021emerging, he2022masked}. They can then be finetuned for different downstream tasks. Several recent works adapt this approach to neuroimaging data~\citep{hatamizadeh2022unetr, cox2024brainsegfounder, tak2024foundation,zhu20253d}, for example to develop multimodal models.
 
 
-In this work, we perform a comparative study of AI models for neuroimaging, with a focus on 3D structural T1-weighted MRI scans. T1-weighted MRI is a standard imaging modality that enables visualization of anatomical detail at a high resolution and is a routine part of most clinical protocols. Figure~\ref{fig:overview} provides an overview of the study. We consider seven different clinical tasks: diagnostics of Alzheimer's disease, epilepsy, Parkinson's disease, identification of tumor IDH mutations, brain age prediction and segmentation of brain tumors and stroke lesions. Overall, we use 18 different publicly-available datasets with more than 96,000 MRI scans from approximately 80,000 participants for training and evaluation, including seven external cohorts for Alzheimer's disease and two external cohorts for brain age. 
+In this work, we perform a comparative study of AI models for neuroimaging, with a focus on 3D structural T1-weighted MRI scans. T1-weighted MRI is a standard imaging modality that enables visualization of anatomical detail at a high resolution and is a routine part of most clinical protocols. Figure~\ref{fig:overview} provides an overview of the study. We consider seven different clinical tasks: diagnostics of Alzheimer's disease, epilepsy, Parkinson's disease, identification of tumor IDH mutations, brain age prediction and segmentation of brain tumors and stroke lesions. Overall, we use 18 open and controlled-access research datasets with more than 96,000 MRI scans from approximately 80,000 participants for training and evaluation, including seven external cohorts for Alzheimer's disease and two external cohorts for brain age.
 
 Our overarching goal is to compare the three main strategies to obtain features for AI-based modeling in neuroimaging: (1) extraction of preselected anatomical characteristics such as volumes and surfaces of brain regions, (2) supervised learning with convolutional neural networks, and (3) unsupervised pretraining of foundation vision transformers on large general-population cohorts, followed by supervised finetuning. As reported in the Results section, the three strategies yield similar performance across the diagnostic and segmentation tasks. Our results indicate that preselected anatomical features are competitive with the diagnostic performance of complex nonlinear features learned by sophisticated AI frameworks, including foundation models trained on tens of thousands of scans. Conversely, convolutional neural networks and pretrained vision transformers operate directly on the images and bypass the need for computationally intensive feature extraction, which takes about six hours per scan with FreeSurfer. 
 
@@ -244,6 +244,7 @@ Figure~\ref{fig:overview} provides an overview of the study. We compare the foll
 \caption{Datasets used to build the pretraining cohort, and the training and evaluation cohorts for each task in the study. Scans and participants are counted after FreeSurfer quality control. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites.}
 \label{tab:datasets}
 \centering
+\setlength{\tabcolsep}{5.5pt}
 \begin{tabular}{l|c|c|c|c|c}
 \hline
 \textbf{Dataset} & \makecell{Number of\\ scans} & \makecell{Number of\\ subjects} & \makecell{Age (years)\\ (mean ± std)}  & \makecell{Gender\\ (female \%)} & \makecell{Brain volume in mL\\ (mean ± std)} \\ \hline
@@ -271,7 +272,7 @@ ATLAS & 655 & 655$^{\dagger}$ & NA & NA & 1445 ± 124 \\ \hline
 
 \begin{figure}[p]%
 \centering
-\includegraphics[width=0.95\linewidth,height=0.78\textheight,keepaspectratio]{figures/fig2-dementia-and-disease.png}
+\includegraphics[width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{figures/fig2-dementia-and-disease.png}
 \caption{\textbf{Performance comparison across diagnostic and segmentation tasks.} Alzheimer's disease was evaluated on an internal ADNI test cohort and seven external cohorts (NACC, AIBL, MIRIAD, OASIS 1-4); ASP ViT achieved the highest macro-AUC in most cohorts, significantly above the CNN and anatomical logistic regression only for OASIS 2. Parkinson's disease (PPMI): the Pretrained ViT reached the highest AUC, significantly above BrainIAC only. Epilepsy (OpenNeuro): ASP ViT reached the highest AUC, with no significant differences; its estimated probabilities are also shown for EPISURG, an external set with only epilepsy cases. The CNN could not be applied to epilepsy due to limited training data. IDH mutation (UCSF-PDGM): ASP ViT yielded the highest AUC, without significant differences. Segmentation: the U-Net achieved the highest Dice score for adult gliomas (BraTS 2023) and the Pretrained ViT for stroke lesions (ATLAS R2.0), significant only relative to UNETR. Overall, no consistent significant differences were observed between the pretrained ViTs, CNNs and anatomical models. ViTs use LoRA (Parkinson's disease and IDH mutation: linear probing). Error bars are 95\% bootstrap confidence intervals; differences are called significant when the intervals do not overlap.
 } \label{fig:disease-results}
 \end{figure}
@@ -283,9 +284,9 @@ ATLAS & 655 & 655$^{\dagger}$ & NA & NA & 1445 ± 124 \\ \hline
 \item ViTs pretrained using a novel strategy (Anatomy Segmentation Pretraining, denoted ASP ViT) that leverages anatomical information extracted via segmentation from the scans in the pretraining cohort.
 \end{itemize}
 
-The pretraining cohort includes 69,878 MRI scans from 65,249 subjects, primarily from UK Biobank\citep{sudlow2015uk}. More details about the pretraining data are provided in the appendix (Section \ref{sec:pretraining_data}). In addition, we also include comparisons with BrainIAC~\citep{tak2024foundation}, a ViT pretrained using contrastive learning on a different pretraining cohort of 32,000 MRI scans, and UNETR~\citep{hatamizadeh2022unetr}, a medical image segmentation architecture that combines a ViT encoder with a U-Net–style decoder. The pretrained ViTs are adapted to each task with low-rank adaptation (LoRA), except for the Parkinson's disease and IDH mutation tasks, where linear probing is used (see Methods). All splits are at the participant level, and test and external cohorts were never used for model selection. We report 95\% bootstrap confidence intervals and call a difference statistically significant when the confidence intervals of two models do not overlap, a conservative criterion (see Methods).     
+The pretraining cohort includes 69,878 MRI scans from 65,249 subjects, primarily from UK Biobank\citep{sudlow2015uk}. More details about the pretraining data are provided in Supplementary Section~\ref{sec:pretraining_data}. In addition, we also include comparisons with BrainIAC~\citep{tak2024foundation}, a ViT pretrained using contrastive learning on a different pretraining cohort of 32,000 MRI scans, and UNETR~\citep{hatamizadeh2022unetr}, a medical image segmentation architecture that combines a ViT encoder with a U-Net–style decoder. The pretrained ViTs are adapted to each task with low-rank adaptation (LoRA), except for the Parkinson's disease and IDH mutation tasks, where linear probing is used (see Methods). All splits are at the participant level, and test and external cohorts were never used for model selection. We report 95\% bootstrap confidence intervals and call a difference statistically significant when the confidence intervals of two models do not overlap, a conservative criterion (see Methods).
 
-The models are trained to perform the following seven tasks. The results are shown in Figure~\ref{fig:disease-results}. Additional details about the datasets used to build the training and evaluation cohorts for each task, and the pretraining cohort, are provided in Table~\ref{tab:datasets} and in the appendix (Section \ref{sec:datasets}). 
+The models are trained to perform the following seven tasks. The results are shown in Figure~\ref{fig:disease-results}. Additional details about the datasets used to build the training and evaluation cohorts for each task, and the pretraining cohort, are provided in Table~\ref{tab:datasets} and Supplementary Section~\ref{sec:datasets}.
 
 \begin{itemize}
 \item \textbf{Diagnostics of Alzheimer's disease:} The goal is to distinguish between healthy controls, patients with mild cognitive impairment and patients with Alzheimer's disease.
@@ -303,9 +304,9 @@ ASP ViT achieves the highest AUC (0.751, followed by 0.739 for the Pretrained Vi
 
 Overall, we observed no consistent significant difference between the pretrained ViTs, the CNNs and linear models based on anatomical features across the different tasks; the few significant differences (OASIS 2 for Alzheimer's disease, and comparisons with BrainIAC and UNETR) do not favor one approach across tasks. We interpret this as competitive performance under the tested conditions, not as evidence of equivalence: the confidence intervals of the smaller cohorts are wide enough to accommodate moderate differences. 
 
-A possible explanation for why the more complex deep-learning models do not outperform the simpler linear model is the limited training data available for each diagnostic task. To explore this hypothesis, we trained the models to estimate brain age (i.e., to predict chronological age from the scan of a healthy participant) using a much larger training cohort drawn from UK Biobank, HCP, CamCAN and IXI (n=62,890 scans). Evaluation was carried out on a held-out subcohort from UK Biobank (n=6,950 scans), and on two external cohorts of healthy subjects extracted from ADNI (n=2,791 scans) and NACC (n=1,136 scans). Because this experiment changes both the task and the training-set size, it is consistent with, but does not by itself establish, a sample-size explanation of the diagnostic results.
+A possible explanation for why the more complex deep-learning models do not outperform the simpler linear model is the limited training data available for each diagnostic task. To explore this hypothesis, we trained the models to estimate brain age (i.e., to predict chronological age from the scan of a healthy participant) using a much larger training cohort drawn from UK Biobank, HCP, CamCAN and IXI (n=62,890 scans). Evaluation was carried out on an internal UK Biobank monitoring/evaluation holdout (n=6,950 scans), and on two external cohorts of healthy subjects extracted from ADNI (n=2,791 scans) and NACC (n=1,136 scans). Because this experiment changes both the task and the training-set size, it is consistent with, but does not by itself establish, a sample-size explanation of the diagnostic results.
 
-Figure~\ref{fig:aging} shows the results on age estimation. The ASP ViT model outperforms the rest, achieving a mean absolute error (MAE) of 2.54 years in the internal test cohort (a) and of 4.19 years in the NACC test cohort (b) and the ADNI test cohort (c). The Pretrained ViT is close in performance on the internal test cohort (0.35 years greater), but the gap widens for the external cohorts (more than 1 year greater). The anatomical linear regression model performs worse than the ViT approaches by a significant margin (between about 1 and 2.5 years), but clearly outperforms the CNN. The ranking of the four models is the same in the internal and both external cohorts; for the ASP training variants, mean squared error and Pearson correlation are also reported in Supplementary Table~\ref{tab:healthy_aging_results}. The performance differences are maintained when stratifying the data by sex. Stratifying by age reveals that the differences between the models are mainly driven by the superior performance of the ViT models (particularly ASP ViT) on subjects with advanced ages (above 80), which are less represented in the training and pretraining cohorts, especially with respect to the CNN. As is common for brain-age models, predictions are biased towards the mean age of the training cohort, which explains the larger errors above 80 years (Figure~\ref{fig:aging}); no post-hoc bias correction was applied, so all models are compared on their raw predictions. 
+Figure~\ref{fig:aging} shows the results on age estimation. The ASP ViT model outperforms the rest, achieving a mean absolute error (MAE) of 2.54 years in the internal UK Biobank evaluation cohort (a) and of 4.19 years in the NACC test cohort (b) and the ADNI test cohort (c). The Pretrained ViT is close in performance on the internal UK Biobank cohort (0.35 years greater), but the gap widens for the external cohorts (more than 1 year greater). The anatomical linear regression model performs worse than the ViT approaches by a significant margin (between about 1 and 2.5 years), but clearly outperforms the CNN. The ranking of the four models is the same in the internal and both external cohorts; for the ASP training variants, mean squared error and Pearson correlation are also reported in Supplementary Table~\ref{tab:healthy_aging_results}. The performance differences are maintained when stratifying the data by sex. Stratifying by age reveals that the differences between the models are mainly driven by the superior performance of the ViT models (particularly ASP ViT) on subjects with advanced ages (above 80), which are less represented in the training and pretraining cohorts, especially with respect to the CNN. As is common for brain-age models, predictions are biased towards the mean age of the training cohort, which explains the larger errors above 80 years (Figure~\ref{fig:aging}); no post-hoc bias correction was applied, so all models are compared on their raw predictions.
 
 The best-performing age-estimation model was also applied to mildly-cognitively impaired (MCI) and dementia patients from the NACC and ADNI  datasets, as shown in Figure~\ref{fig:aging}(b,c). Age estimates for dementia patients were consistently above their chronological age, in most age intervals for both cohorts. The effect also exists to some extent for MCI subjects, but is less pronounced. These group-level differences are consistent with accelerated brain atrophy in neurodegeneration.
 %; they are reported as supporting evidence, and establishing the clinical value of these estimates would require dedicated outcome studies.
@@ -314,8 +315,8 @@ The best-performing age-estimation model was also applied to mildly-cognitively 
 
 \begin{figure}[p]%
 \centering
-  \includegraphics[width=0.95\linewidth,height=0.79\textheight,keepaspectratio]{figures/fig3-Age-result.png}
-\caption{\textbf{Brain age estimation performance across internal and external cohorts.} The ASP ViT model demonstrates superior performance, achieving a mean absolute error (MAE) of 2.54 years in the internal test cohort (a) and 4.19 years in both the NACC (b) and ADNI (c) external test cohorts. While the Pretrained ViT maintains competitive performance on the internal cohort with an MAE only 0.35 years greater than the ASP ViT, this performance gap widens to over 1 year in the external cohorts. The anatomical linear regression model underperforms relative to the ViT-based approaches by a margin of about 1 to 2.5 years, though it consistently outperforms the CNN. These performance comparisons remain stable when the data is stratified by sex and age. Age-based stratification reveals more pronounced errors for individuals over 80, a demographic less represented in the training and pretraining datasets. When the best-performing model (ASP ViT) is applied to clinical populations, age estimates for dementia patients from the NACC (b) and ADNI (c) datasets are consistently higher than their chronological age across most age intervals.
+  \includegraphics[width=0.95\linewidth,height=0.76\textheight,keepaspectratio]{figures/fig3-Age-result.png}
+\caption{\textbf{Brain age estimation performance across internal and external cohorts.} The ASP ViT model demonstrates superior performance, achieving a mean absolute error (MAE) of 2.54 years in the internal UK Biobank monitoring/evaluation holdout (a) and 4.19 years in both the NACC (b) and ADNI (c) external test cohorts. While the Pretrained ViT maintains competitive performance on the internal cohort with an MAE only 0.35 years greater than the ASP ViT, this performance gap widens to over 1 year in the external cohorts. The anatomical linear regression model underperforms relative to the ViT-based approaches by a margin of about 1 to 2.5 years, though it consistently outperforms the CNN. These performance comparisons remain stable when the data is stratified by sex and age. Age-based stratification reveals more pronounced errors for individuals over 80, a demographic less represented in the training and pretraining datasets. When the best-performing model (ASP ViT) is applied to clinical populations, age estimates for dementia patients from the NACC (b) and ADNI (c) datasets are consistently higher than their chronological age across most age intervals.
 } \label{fig:aging}
 \end{figure}
 
@@ -444,8 +445,8 @@ Figure \ref{fig:ASP}(c) reports the performance of the decoder for the different
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=1\linewidth]{figures/seg_mae.png}
-\caption{\textbf{a. Prompt-based segmentation architecture}. The input consists of an image and a brain region index, which is used to retrieve the corresponding brain region embedding. This embedding is added to the image representation, and the combined features are passed through a lightweight decoder to predict the segmentation mask for the specified region. \textbf{b. Linear‑probe accuracy/$R^{2}$} on eight target variables—two global attributes (age, gender) and six region‑specific volumetric measures—tracked over pre‑training epochs. The differences in overall accuracy across regions arise because some regions are inherently easier to predict than others. For example, cortex volume tends to be more accurately predicted due to its larger size and higher contrast, compared to smaller and less distinct regions like the hippocampus. For demographic statistics the same happens. Gender is easier to infer than age since it is a binary attribute, while age requires finer-grained regression. \textbf{c. Validation IoU by Brain Region.} Regional performance varies based on anatomical complexity; for instance, the superior frontal cortex's thin, highly folded geometry results in lower IoU, whereas the smoother, more consistent morphology of the pallidum allows for higher segmentation accuracy. \textbf{d. Segmentation examples} for the superior frontal cortex and the pallidum. \textbf{e. ASP training ablation.} Age-estimation performance for different ASP training variants on the external NACC cohort. The full ASP model achieves the lowest error, while removing alternating MAE updates, removing encoder freezing, using MAE alone, or training from scratch reduces performance. Detailed results are provided in Appendix Section~\ref{ablation_study}.}
+  \includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{figures/seg_mae.png}
+\caption{\textbf{a. Prompt-based segmentation architecture}. The input consists of an image and a brain region index, which is used to retrieve the corresponding brain region embedding. This embedding is added to the image representation, and the combined features are passed through a lightweight decoder to predict the segmentation mask for the specified region. \textbf{b. Linear‑probe accuracy/$R^{2}$} on eight target variables—two global attributes (age, gender) and six region‑specific volumetric measures—tracked over pre‑training epochs. The differences in overall accuracy across regions arise because some regions are inherently easier to predict than others. For example, cortex volume tends to be more accurately predicted due to its larger size and higher contrast, compared to smaller and less distinct regions like the hippocampus. For demographic statistics the same happens. Gender is easier to infer than age since it is a binary attribute, while age requires finer-grained regression. \textbf{c. Validation IoU by Brain Region.} Regional performance varies based on anatomical complexity; for instance, the superior frontal cortex's thin, highly folded geometry results in lower IoU, whereas the smoother, more consistent morphology of the pallidum allows for higher segmentation accuracy. \textbf{d. Segmentation examples} for the superior frontal cortex and the pallidum. \textbf{e. ASP training ablation.} Age-estimation performance for different ASP training variants on the external NACC cohort. The full ASP model achieves the lowest error, while removing alternating MAE updates, removing encoder freezing, using MAE alone, or training from scratch reduces performance. Detailed results are provided in Supplementary Section~\ref{ablation_study}.}
   \label{fig:ASP}
 \end{figure}
 
@@ -471,7 +472,7 @@ To adapt the pretrained ViTs for downstream applications, we feed the resulting 
 
 \end{itemize}
 
-\textbf{Data splits and model selection.} All training, validation and test splits were defined at the participant level, so that scans of the same participant never appear in more than one split. None of the disease cohorts used for downstream evaluation is part of the pretraining cohort, and the UKBB participants of the internal age-estimation test cohort were excluded from MAE and ASP optimization. For every model, hyperparameters and checkpoints were selected on validation data taken from the training cohort of each task (e.g., early stopping on validation loss); internal test sets and external cohorts were used only for the final evaluation. The UKBB holdout was used to monitor representation quality during pretraining (Figure~\ref{fig:ASP}(b)) but not to select models or checkpoints.
+\textbf{Data splits and model selection.} All distinct training, validation and test splits were defined at the participant level, so that scans of the same participant never appear in more than one split; ATLAS used the stricter site-level split described above. Except for epilepsy, hyperparameters and checkpoints were selected on validation data drawn from the training cohort of each task (e.g., early stopping on validation loss). Owing to the small epilepsy development cohort ($n=82$), no independent validation subset was created; the training cohort was also used for checkpoint monitoring. The held-out OpenNeuro test cohort ($n=81$) and the EPISURG external cohort were not used for optimization or model selection. None of the disease cohorts used for downstream evaluation is part of the pretraining cohort. The UKBB participants in the internal age-estimation monitoring/evaluation holdout were excluded from MAE and ASP optimization. This holdout was used for prespecified linear-probe monitoring of representation quality during pretraining (Figure~\ref{fig:ASP}(b)), but not to optimize model parameters or select hyperparameters or checkpoints, and was subsequently used for internal age-estimation evaluation.
 
 %For downstream tasks, the pretrained encoder was adapted using two complementary strategies: linear probing and finetuning. In all cases, input volumes were padded to \(256\times256\times256\), and \(128\times128\times128\) 3D crops were used as input to the ViT. For image-level tasks, predictions were obtained by attaching a task-specific linear head to the CLS token. Additional implementation details and are provided in the Appendix Section~\ref{sec:mae_additional}. For dense prediction tasks, namely stroke lesion and whole-tumor segmentation, the pretrained ViT encoder was combined with a U-Net–style decoder that upsamples the encoder features and predicts a class label for each voxel.
 
@@ -633,7 +634,7 @@ This study used de-identified, secondary data from neuroimaging repositories (UK
 % To assess whether alternating training and encoder freezing preserves knowledge from self-supervised pretraining, three freezing schedules were compared: no alternating, no alternating without freezing, and training from scratch. These methods were evaluated on brain age estimation, the most robust downstream task. As shown in Figure~\ref{fig:ASP}e, ASP achieved the highest external evaluation performance, outperforming the non-alternating variants. Training from scratch performed significantly worse than MAE pretraining. These results suggest that both the alternating schedule and the freezing mechanism effectively mitigate catastrophic forgetting and retain information from the initial training stage. 
 
 \section*{Data availability}
-Data from UK Biobank, ADNI, NACC, AIBL, OASIS 1--4, MIRIAD, PPMI, HCP, CamCAN, IXI, OpenNeuro, EPISURG, UCSF-PDGM, BraTS, and ATLAS are available to qualified researchers through application to the respective consortia (see Supplementary Section~\ref{sec:datasets} for links and access details). No new data were generated for this study.
+This study analyzed third-party open and controlled-access datasets. Dataset identifiers, repository links, access procedures, custodians and applicable reuse restrictions are provided in Supplementary Table~\ref{tab:data_access}. Controlled access is required where necessary to protect participant confidentiality and comply with repository data-use agreements. Access decisions and response times are managed by the respective repositories, and the authors are not permitted to redistribute controlled data. No new data were generated for this study.
 
 \section*{Code availability}
 The code used to train and evaluate the models described in this study is publicly available at \url{https://github.com/MIQUEL-LOPEZ-ESCORIZA/ai4brainmri}.
@@ -655,7 +656,7 @@ The authors declare no competing interests.
 \backmatter
 
 \section*{Supplementary information}
-Supplementary Sections A--C (datasets, preliminary analyses, and additional model and training details) are provided below and will be submitted as a separate Supplementary Information file.
+Supplementary Sections A--D (datasets, preliminary analyses, additional model and training details, and comparison with related methods) are provided below and will be submitted as a separate Supplementary Information file.
 
 % \section*{Declarations}
 
@@ -675,9 +676,47 @@ Supplementary Sections A--C (datasets, preliminary analyses, and additional mode
 % \noindent
 % If any of the sections are not relevant to your manuscript, please include the heading and write `Not applicable' for that section. 
 
+\renewcommand{\appendixname}{Supplementary Section}
 \begin{appendices}
 
 \section{Dataset Information}\label{sec:datasets}
+\subsection{Data access and reuse conditions}
+\label{sec:data_access}
+
+All datasets analyzed in this study were obtained from third-party repositories. The authors did not receive permission to redistribute controlled data. Table~\ref{tab:data_access} identifies the data custodians and the applicable access routes. For controlled or registered-access resources, applicants must satisfy the repository's eligibility requirements and accept its current data-use agreement. These agreements generally prohibit participant re-identification and redistribution to unauthorized users and restrict use to approved research. Repository administrators control access decisions and processing times; the authors cannot guarantee a fixed response time. Applicants should use the current support or data-access contact listed on each linked repository portal.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.15\textwidth}p{0.40\textwidth}p{0.40\textwidth}@{}}
+\caption{Access conditions for the third-party datasets analyzed in this study.}\label{tab:data_access}\\
+\toprule
+\textbf{Dataset} & \textbf{Repository and access route} & \textbf{Access conditions} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Dataset} & \textbf{Repository and access route} & \textbf{Access conditions} \\
+\midrule
+\endhead
+UK Biobank & \url{https://www.ukbiobank.ac.uk/enable-your-research/apply-for-access}; Application 166231 & Controlled access for eligible researchers following application approval and execution of the UK Biobank agreement; no unauthorized redistribution or re-identification. \\
+HCP Aging and Development & \url{https://www.humanconnectome.org/study/hcp-lifespan-aging/data-releases}; access administered through the NIH Data Archive & Registered/controlled access under the repository's data-use certification and confidentiality requirements. \\
+CamCAN & \url{https://cam-can.mrc-cbu.cam.ac.uk/dataset/}; access request managed by CamCAN & Registered access under CamCAN's data-use terms; redistribution and re-identification are not permitted. \\
+IXI & \url{https://brain-development.org/ixi-dataset/} & Open download subject to the repository's stated reuse and citation terms. \\
+ADNI & \url{https://adni.loni.usc.edu/data-samples/access-data/}; access administered by LONI/ADNI & Controlled access following application and acceptance of the ADNI data-use agreement; data may not be redistributed to unauthorized users. \\
+NACC & \url{https://naccdata.org/requesting-data/}; access administered by NACC & Controlled access following an approved data request and data-use agreement; use is limited to the approved research and participant re-identification is prohibited. \\
+AIBL & \url{https://aibl.org.au/for-researchers/}; imaging data distributed through LONI & Controlled access following repository approval and acceptance of the applicable data-use terms. \\
+OASIS-1--4 & \url{https://sites.wustl.edu/oasisbrains/home/access/} & Repository registration and the applicable OASIS data-use terms are required; access conditions vary by release and prohibit unauthorized redistribution. \\
+MIRIAD & \url{https://www.ucl.ac.uk/drc/research/research-methods/miriad-scan-database} & Access is provided under the database's registration, acknowledgement and reuse conditions. \\
+PPMI & \url{https://www.ppmi-info.org/access-data-specimens/download-data} & Controlled access following registration, approval and acceptance of PPMI data-use conditions; unauthorized redistribution is prohibited. \\
+OpenNeuro ds004199 & \url{https://openneuro.org/datasets/ds004199} & Open repository access under the license and citation terms displayed with the dataset. \\
+EPISURG & \url{https://doi.org/10.5522/04/9996158} & Repository access under the license and citation terms displayed with the dataset record. \\
+UCSF-PDGM & \url{https://www.cancerimagingarchive.net/collection/ucsf-pdgm/} & Access under The Cancer Imaging Archive data-usage policy and collection-specific citation requirements. \\
+BraTS 2023 & \url{https://www.synapse.org/Synapse:syn51156910} & Registered access through Synapse under the BraTS challenge and data-use terms; unauthorized redistribution is prohibited. \\
+ATLAS R2.0 & \url{https://fcon_1000.projects.nitrc.org/indi/retro/atlas.html} & Repository access under the ATLAS/NITRC use, acknowledgement and citation conditions. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
 \subsection{Acknowledgement}
 \label{sec_app:acknowledgement}
 This research has been conducted using the UK Biobank Resource under Application Number 166231.
@@ -769,14 +808,14 @@ We include all available T1 structural MRI images for all participants as of the
 
 \textbf{Brain Tumor Segmentation (BraTS) Continuous Challenge}\citep{baid2021rsna, menze2014multimodal, bakas2017advancing}: The challenge seeks to identify state-of-the-art segmentation algorithms for brain diffuse glioma patients and their sub-regions. We include T1 MRI scans from BraTS 2023 Adult Glioma challenge training cohort. Each subject received two T1 scans, one with contrast enhancing(CE) agent, one without. All the imaging datasets have been annotated manually by experienced neuro-radiologists. Annotations comprise the enhancing tumor (ET — label 3), the peritumoral edematous/invaded tissue (ED — label 2), and the necrotic tumor core (NCR — label 1). Enhancing tumour refers to regions with visible enhancement on a T1CE sequence after gadolinium administration. Non-enhancing tumour/necrotic tumour core refers to the part of the tumour that does not enhance after gadolinium, typically deep to the enhancement, while oedema/invaded tissue refers to the peritumoral oedematous and/or infiltrated brain parenchyma, typified by hyperintensity on T2 and FLAIR sequences.
 
-\textbf{Anatomical Tracings of Lesions After Stroke(ATLAS R2.0)}\citep{liew2022large}: The goal is to discover automated methods of stroke lesion segmentation in MR images. We include 655 T1 MRI images (of 33 unique subjects) and their manual segmentation masks from the public training collection of the 2022 MICCAI ATLAS challenge. 
+\textbf{Anatomical Tracings of Lesions After Stroke (ATLAS R2.0)}\citep{liew2022large}: The goal is to discover automated methods of stroke lesion segmentation in MR images. We include 655 T1 MRI images from 655 participants acquired across 33 sites, together with their manual segmentation masks, from the public training collection of the 2022 MICCAI ATLAS challenge.
 
-This BrainATLAS collection is one of the most diverse and comprehensive public brain MRI datasets, encompassing a wide range of demographics, conditions, and imaging protocols. Its breadth and diversity offer significant potential for advancing AI-driven brain research and enhancing clinical decision-making across various neurological conditions. We provide detailed study population characteristics for each individual dataset in Appendix Table \ref{tab:BrainATLAS_datasets}. A complete list of data usage acknowledgement for can also be found in Appendix Section \ref{sec_app:acknowledgement}. 
+This BrainATLAS collection is one of the most diverse and comprehensive collections of open and controlled-access brain MRI data, encompassing a wide range of demographics, conditions, and imaging protocols. Its breadth and diversity offer significant potential for advancing AI-driven brain research and enhancing clinical decision-making across various neurological conditions. We provide detailed study population characteristics for each individual dataset in Supplementary Table \ref{tab:BrainATLAS_datasets}. Complete dataset-specific acknowledgements can be found in Supplementary Section \ref{sec_app:acknowledgement}.
 
 \clearpage
 \subsection{Study Population in Each Dataset}
 
-We present summary statistics regarding participant demographic and imaging acquisition protocols in Table \ref{tab:BrainATLAS_datasets}. The BrainATLAS represents one of the most diverse and comprehensive collections of publicly available brain MRI data, drawn from 18 studies. Its extensive breadth and variability make it a valuable resource for advancing research in brain imaging and improving the generalizability of AI models in clinical applications.
+We present summary statistics regarding participant demographic and imaging acquisition protocols in Table \ref{tab:BrainATLAS_datasets}. BrainATLAS represents one of the most diverse and comprehensive collections of open and controlled-access brain MRI data, drawn from 18 studies. Its extensive breadth and variability make it a valuable resource for advancing research in brain imaging and improving the generalizability of AI models in clinical applications.
 
 \begin{table}[h!]
 \centering
@@ -804,17 +843,17 @@ BraTS & 2502 & 1251 & NA & NA & 1103 ± 136 \\
 ATLAS & 655 & 655$^{\dagger}$ & NA & NA & 1445 ± 124 \\ \hline
 \end{tabular}
 
-\begin{minipage}{\textwidth}
+\begin{minipage}{0.98\linewidth}
     \footnotesize
     \textbf{Footnotes:}
     \begin{itemize}
         \item Excluding missing values and outliers.
         \item Brain volume: BrainSegVol generated by FreeSurfer.
-        \item NA: Not available for the analyzed cohort..
+        \item NA: Not available for the analyzed cohort.
     \end{itemize}
 \end{minipage}
 
-\caption{Dataset distribution in BrainATLAS. We include a total of 18 distinct neuroimaging dataset from diverse populations. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites.}
+\caption{Dataset distribution in BrainATLAS. We include a total of 18 distinct neuroimaging datasets from diverse populations. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites.}
 \label{tab:BrainATLAS_datasets}
 \end{table}
 
@@ -1137,15 +1176,16 @@ Supplementary Table \ref{tab:grouped_brain_regions_no_mris} shows the final set 
 
 
 \begin{small}
-\begin{longtable}{r|r|r|l}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}r|r|r|l@{}}
 
 \toprule
- \textbf{Region} &  \textbf{Number or MRIs} &  \textbf{Percentage Brain Pixels} &                          \textbf{ Label} \\
+ \textbf{Region} &  \makecell{\textbf{Number of}\\\textbf{MRIs}} &  \makecell{\textbf{Percentage}\\\textbf{Brain Pixels}} &                          \textbf{Label} \\
 \midrule
 \endfirsthead
 
 \toprule
-\textbf{Region} &  \textbf{Number of MRIs} &  \textbf{Percentage Brain Pixels} &                          \textbf{ Label} \\
+\textbf{Region} &  \makecell{\textbf{Number of}\\\textbf{MRIs}} &  \makecell{\textbf{Percentage}\\\textbf{Brain Pixels}} &                          \textbf{Label} \\
 \midrule
 \endhead
 
@@ -1355,6 +1395,7 @@ Hyperparameters were selected using 5-fold cross-validation. For the linear mode
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
 
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{l|cc|cc|cc}
 \toprule
 Dataset &
@@ -1428,7 +1469,8 @@ MIRIAD &
 \makecell{0.9855 \\ {[0.9784, 0.9912]}} \\
 
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \caption{Model comparison on dementia detection task with anatomical features. External cohort performance (95\% CI) per dataset is also included.}
 \label{tab:lr_vs_rf_dementia}
 \end{table}
@@ -1445,6 +1487,7 @@ Preliminary experiments with a linear model using anatomical features showed tha
 
 \begin{table}[ht]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{c|c|c|c|c|c}
 \hline
 \textbf{Dataset} & \textbf{Label Encoding} & \textbf{AD vs CN} & \textbf{AD vs MCI} & \textbf{MCI vs CN} & \textbf{MACRO} \\
@@ -1481,7 +1524,8 @@ NACC & Multi-class &
 \makecell{0.6596\\{[0.6172, 0.7014]}} &
 \makecell{0.7212\\{[0.6941, 0.7541]}}\\
 \hline
-\end{tabular}
+\end{tabular}%
+}
 \caption{Comparison of label encoding methods with a linear model using brain anatomical features.}
 \label{tab:label_encoding_performance}
 \end{table}
@@ -1497,6 +1541,7 @@ As shown in Table~\ref{tab:baseline_model_choice}, ResNet-18 with input size $(1
 
 \begin{table}[h]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{c|c|c|c|c|c}
 \hline
 \textbf{Model Type} & \textbf{Input size} & \textbf{AD vs CN} & \textbf{AD vs MCI} & \textbf{MCI vs CN} & \textbf{MACRO} \\
@@ -1517,7 +1562,8 @@ As shown in Table~\ref{tab:baseline_model_choice}, ResNet-18 with input size $(1
 \makecell{0.6638\\{[0.6229, 0.7073]}} &
 \makecell{0.7350\\{[0.7012, 0.7653]}} \\
 \hline
-\end{tabular}
+\end{tabular}%
+}
 \caption{Comparison of model performance with different input sizes and model complexity. We adopt the best performing model as the baseline supervised model.}
 \label{tab:baseline_model_choice}
 \end{table}
@@ -1527,7 +1573,7 @@ As shown in Table~\ref{tab:baseline_model_choice}, ResNet-18 with input size $(1
 
 \subsection{Additional details on MAE pretraining and downstream adaptation}
 \label{sec:mae_additional}
-The pretraining cohort consisted of UKBB, HCP, CamCAN, and IXI. Ten percent of UKBB participants were excluded from MAE and ASP optimization and used for linear-probe monitoring during pretraining. This participant-level holdout, comprising 6,950 MRI scans, was subsequently used as the internal held-out cohort for age estimation.
+The pretraining cohort consisted of UKBB, HCP, CamCAN, and IXI. Ten percent of UKBB participants were excluded from MAE and ASP optimization and used for prespecified linear-probe monitoring during pretraining. This participant-level holdout, comprising 6,950 MRI scans, was not used to optimize model parameters or select hyperparameters or checkpoints and was subsequently used as the internal monitoring/evaluation cohort for age estimation.
 
 Following pretraining, the encoder was adapted using the task-specific strategies described in the main Methods: linear probing for Parkinson's disease and IDH mutation prediction, and LoRA for the remaining downstream tasks. Full fine-tuning was evaluated as an ablation against LoRA. For regression tasks, we used a one-dimensional output and optimized the model with mean squared error (MSE) loss. For classification tasks, we used a two-dimensional output and optimized with binary cross-entropy.
 
@@ -1555,7 +1601,7 @@ The decoder starts from a 768-dimensional image embedding summed with the select
 \subsection{Ablation Study on ASP Training}
 \label{ablation_study}
 
-We performed an ablation study to evaluate the main training choices used in ASP. For Alzheimer’s disease and epilepsy detection, we compared full fine-tuning (FF) with LoRA. As shown in Table~\ref{tab:sc_LoRA_classification}, both methods performed similarly for Alzheimer’s disease, while LoRA improved epilepsy detection. For age estimation, we additionally evaluated several ASP training ablations, including removing MAE alternation, encoder freezing, MAE-only pretraining, and training from scratch. The results in Table~\ref{tab:healthy_aging_results} correspond to the variants shown in Figure~\ref{fig:ASP}(e). We evaluate age estimation on UK Biobank as the internal test cohort and NACC as the external test cohort. To avoid confusion with masked autoencoding, we report mean absolute error as ``absolute error'' in the table.
+We performed an ablation study to evaluate the main training choices used in ASP. For Alzheimer’s disease and epilepsy detection, we compared full fine-tuning (FF) with LoRA. As shown in Table~\ref{tab:sc_LoRA_classification}, both methods performed similarly for Alzheimer’s disease, while LoRA improved epilepsy detection. For age estimation, we additionally evaluated several ASP training ablations, including removing MAE alternation, encoder freezing, MAE-only pretraining, and training from scratch. The results in Table~\ref{tab:healthy_aging_results} correspond to the variants shown in Figure~\ref{fig:ASP}(e). We evaluate age estimation on UK Biobank as the internal monitoring/evaluation cohort and NACC as the external test cohort. To avoid confusion with masked autoencoding, we report mean absolute error as ``absolute error'' in the table.
 
 The full ASP model achieves the best performance on both cohorts. Removing alternating masked-autoencoder reconstruction updates reduces performance, and removing both alternating updates and the initial encoder-freezing stage reduces it further. The masked-autoencoder-only model remains a strong baseline, but it is outperformed by the ASP variants that add anatomical supervision. Training from scratch performs worst, showing that ASP benefits from starting from a pretrained masked autoencoder.
 
@@ -1681,8 +1727,9 @@ From scratch
 \centering
 \caption{Comparison of ASP with related methods that use anatomical information for brain MRI pretraining.}
 \label{tab:related_work}
-\footnotesize
-\begin{tabular}{p{2.1cm}p{2.0cm}p{2.9cm}p{3.0cm}p{2.6cm}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{2.1cm}p{1.6cm}p{2.25cm}p{2.6cm}p{2.35cm}@{}}
 \hline
 Method & Backbone & Anatomical signal & Pretraining objective & Representation used downstream \\ \hline
 QuickNAT~\citep{roy2019quicknat} & 2D fully convolutional network & FreeSurfer segmentations of unlabeled scans & Supervised segmentation, then finetuning on manual labels & Full segmentation network \\

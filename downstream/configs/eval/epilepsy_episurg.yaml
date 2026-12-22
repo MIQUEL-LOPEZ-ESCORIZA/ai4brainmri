@@ -8,7 +8,7 @@ task_name: epilepsy_episurg_eval
 data:
   test_csv: /path/to/data/OpenNeuro_epilepsy_EPISURG_large_test_external.csv
   batch_size: 64
-  subject_col: subject_id # participant-level bootstrap
+  subject_col: subject_id # retained in outputs; bootstrap_unit defaults to scan (paper analysis)
 
 predictions_csv: results/predictions/epilepsy_episurg_asp.csv # input to analysis/compare_models.py
 

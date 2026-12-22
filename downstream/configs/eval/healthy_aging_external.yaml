@@ -9,7 +9,7 @@ task_name: healthy_aging_external_eval
 data:
   test_csv: /path/to/data/non_pretraining_brain_age_gap_scans_healthy_under_90.csv
   batch_size: 64
-  subject_col: subject_id # participant-level bootstrap
+  subject_col: subject_id # retained in outputs; bootstrap_unit defaults to scan (paper analysis)
 
 predictions_csv: results/predictions/healthy_aging_external_asp.csv # input to analysis/compare_models.py
 
