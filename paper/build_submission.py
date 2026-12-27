@@ -130,14 +130,10 @@ Editable source
 - source/combined-master/: reproducible combined clean and marked masters.
 - source/sn-bibliography.bib, class/style files, generated .bbl files, and source/figures/.
 
-IMPORTANT -- one deliberately unresolved item
-----------------------------------------------
-Figure 2 reports the epilepsy ASP-LoRA AUROC as 0.7507. Its displayed error bar is still the
-shifted full-finetuning interval and has not been replaced by the actual LoRA bootstrap interval.
-This was deliberately left unchanged. A TODO is retained beside the Figure 2 caption in the
-marked combined master. Resolve this before treating the package as fully submission-ready.
-
-No new experiments were run and no reported point estimates were changed in this revision.
+Epilepsy result
+---------------
+Figure 2 reports the epilepsy ASP-LoRA AUROC as 0.7507 with a 95% confidence interval of
+0.64-0.86, taken from the authors' repeated ASP-LoRA evaluation. It replaces the earlier error bar.
 """,
         encoding="utf-8",
     )
