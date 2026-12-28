@@ -1,6 +1,6 @@
 # AI4BrainMRI
 
-Official code for:
+Official reorganized research code for:
 
 > **Comparative Study of Anatomical and Learned Features in AI Models for Structural Brain MRI**
 > Boyang Yu\*, Miquel Lopez Escoriza\*, Long Chen, Arjun V. Masurkar, Narges Razavian, Carlos Fernandez-Granda
@@ -68,6 +68,8 @@ agreements prohibit redistribution. No data or derived per-subject files are dis
 protocol per task, and the CSV schema every script expects.
 
 ## Reproducing the paper
+
+The repository provides reorganized implementations and configurations of the paper workflows, not an archived environment or a verified byte-for-byte rerun of the original experiments. Exact participant membership and checkpoint-dependent results require the original analysis manifests and checkpoints.
 
 Every config contains placeholder paths (`/path/to/...`). Point them at your preprocessed data
 and checkpoints first.

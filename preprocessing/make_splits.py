@@ -6,10 +6,11 @@ UCSF-PDGM with T1 + T1-CE, BraTS with T1 + T1-CE). ATLAS R2.0 is split by acquis
 (`--group-col site`), which is stricter. Optionally stratifies on a label column so class
 proportions are similar across splits.
 
-Paper splits (see data/README.md for the full table):
+Paper split counts/protocols (see data/README.md for the full table). This script
+produces grouped splits; exact historical membership requires the original manifests:
     ADNI (AD)        80% / 20% participants, 10% of training participants held out for validation
     PPMI             80% / 20% participants
-    UCSF-PDGM        80% / 20% participants
+    UCSF-PDGM        383 development / 106 test participants (--n-test 106)
     OpenNeuro        50% / 50% participants
     BraTS 2023       1,000 / 251 participants (fixed counts: --n-test 251)
     ATLAS R2.0       21 / 12 sites (--group-col site --n-test 12)

@@ -13,6 +13,7 @@ paper's Supplementary Table (see `features_paper.txt`):
 - `<region>_GrayVol`               aparc GrayVol, summed over hemispheres
 - `<region>_SurfArea`              aparc SurfArea, summed over hemispheres
 - `<region>_ThickAvg`              aparc ThickAvg, surface-area-weighted mean over hemispheres
+- `<region>_CortexThickness`       alias of the corresponding regional ThickAvg (13 paper columns)
 - `MeanThickness`, `lh/rhCortexThickness`, `CortexThickness`, `NumVert`, `lh/rhCortexArea`,
   `SurfaceHoles` (from aparc `# Measure` lines and aseg `SurfaceHoles`)
 
@@ -90,10 +91,10 @@ def features_for_subject(subject_dir: str) -> dict[str, float]:
     feats["CortexThickness"] = (feats["lhCortexThickness"] * area_l + feats["rhCortexThickness"] * area_r) / (area_l + area_r)
     feats["MeanThickness"] = feats["CortexThickness"]
     feats["NumVert"] = feats["lhNumVert"] + feats["rhNumVert"]
-    # TODO(paper authors): the paper's table also lists `<region>_CortexThickness` next to
-    # `<region>_ThickAvg` for 15 regions. Their exact definition in the original feature
-    # extraction is not recoverable from the paper; they are left unmapped (reported as missing)
-    # until the original definition is filled in here.
+    # Author-confirmed: the regional CortexThickness columns are aliases of ThickAvg.
+    # Retain both columns when requested by the 178-column paper feature list.
+    for region in lh.index.intersection(rh.index):
+        feats[f"{region}_CortexThickness"] = feats[f"{region}_ThickAvg"]
     return feats
 
 

@@ -1,20 +1,11 @@
 """Final-evaluation metrics, shared by `evaluate.py` and `linear_probe.py`.
 
-Ported from the original repo's analysis notebooks (`notebooks/confidence_interval.ipynb`,
-`notebooks/eval_vit_AD_results (1).ipynb`, `notebooks/healthy_aging_evaluation.ipynb`), which is
-where the paper's actual reported numbers come from -- not from `main_finetune_final.py`'s
-inline torchmetrics, which only picked the best checkpoint during training.
-
-One deliberate deviation: the original `calc_aucs` (in both `eval_vit_AD_results (1).ipynb` and
-`example_get_metrics_AD.ipynb`) computes the three pairwise AD-diagnosis AUCs by filtering rows
-of the *smoothed* 2-column target (`[1-label/2, label/2]`) on inconsistent thresholds -- e.g. the
-"AD_CN" pair filters out `col0 == 0.5`, which is the AD rows, not the MCI rows its own comment
-implies it wants to exclude. Working through the arithmetic, that filter leaves `y_true` taking
-values `{0, 0.25}` for the CN/MCI rows it keeps, which isn't a valid binary label for
-`sklearn.roc_curve` and would raise `ValueError: Data is not binary` on any evaluation run that
-actually contains MCI cases. `pairwise_ad_aucs` below instead filters directly on the raw
-0/0.5/1 label for each pair -- unambiguous, and matches what the "AD_CN"/"AD_MCI"/"MCI_CN"
-naming actually intends.
+Reorganized from the original analysis workflows. The implementation follows the manuscript's
+raw-label convention (CN=0, MCI=0.5, AD=1), evaluates the available diagnostic class pairs,
+and bootstraps the macro-AUC itself. Some historical notebook versions used inconsistent
+filters on smoothed targets; this implementation uses explicit raw-label filters to avoid
+that ambiguity. The authors confirmed the reported macro-AUC interval procedure. The
+reorganized implementation has not been checked against the original saved predictions.
 """
 from __future__ import annotations
 
@@ -70,8 +61,9 @@ def bootstrap_ci(metric_fn, y_true, y_pred, n_bootstrap: int = 1000, ci: float =
 
 def pairwise_ad_aucs(raw_label, prob_ad, n_bootstrap: int = 1000, groups=None) -> dict:
     """Three pairwise AD-diagnosis AUCs (AD-vs-CN, AD-vs-MCI, MCI-vs-CN) plus their macro
-    average over available class pairs, each with a bootstrap CI. The macro interval averages
-    component interval endpoints and is a descriptive summary, not a joint bootstrap CI.
+    average over available class pairs, each with a bootstrap CI. The macro interval is computed
+    from the percentiles of the macro-AUC over common evaluation-set bootstrap resamples.
+    Resamples lacking any of the class pairs present in the full evaluation set are skipped.
     `raw_label` is 0 (CN) / 0.5 (MCI) / 1 (AD);
     `prob_ad` is the predicted P(AD). See the module docstring for how this differs from the
     original notebooks' version.
@@ -88,12 +80,23 @@ def pairwise_ad_aucs(raw_label, prob_ad, n_bootstrap: int = 1000, groups=None) -
         results[name] = bootstrap_ci(roc_auc_score, y_true, prob_ad[mask], n_bootstrap, groups=g)
     if not results:
         raise ValueError("AUROC requires at least two available diagnostic groups")
-    components = list(results.values())
-    results["macro"] = {
-        "value": float(np.mean([r["value"] for r in components])),
-        "ci_lower": float(np.mean([r["ci_lower"] for r in components])),
-        "ci_upper": float(np.mean([r["ci_upper"] for r in components])),
-    }
+    # Use the same resampled evaluation rows for all available class pairs. In particular,
+    # do not average marginal confidence limits: that would ignore dependence between AUCs.
+    available_pairs = [_AD_DIAGNOSIS_PAIRS[name] for name in results]
+
+    def macro_auc(labels, predictions):
+        pair_aucs = []
+        for pos, neg in available_pairs:
+            mask = (labels == pos) | (labels == neg)
+            binary = (labels[mask] == pos).astype(int)
+            if len(np.unique(binary)) < 2:
+                raise ValueError("Bootstrap resample is missing a diagnostic class")
+            pair_aucs.append(roc_auc_score(binary, predictions[mask]))
+        return float(np.mean(pair_aucs))
+
+    results["macro"] = bootstrap_ci(
+        macro_auc, raw_label, prob_ad, n_bootstrap, groups=groups
+    )
     return results
 
 

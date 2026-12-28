@@ -225,4 +225,4 @@ This pipeline intentionally does not reproduce a few things from the original
   schedule across both param groups) rather than sharing the encoder's absolute LR floor — see
   the comment in `engine.py::build_optimizer`.
 
-For dementia, macro-AUC uses the available diagnostic class pairs (MIRIAD: AD vs CN only). The historical componentwise macro interval approximation in `metrics.py` averages their bootstrap endpoints; it is not a formal paired test or a participant-clustered interval. The manuscript interprets reported intervals descriptively.
+For dementia, macro-AUC uses the available diagnostic class pairs (MIRIAD: AD vs CN only). The macro-AUC is computed within each common bootstrap resample, and the reported interval uses its percentile bounds rather than averages of pairwise interval endpoints. The paper intervals are descriptive, not paired hypothesis tests or participant-clustered intervals. The manuscript interprets reported intervals descriptively.

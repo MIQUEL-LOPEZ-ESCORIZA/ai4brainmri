@@ -21,10 +21,9 @@ in the shared schema, so its results can be compared with the ViTs using
      `n_estimators ∈ {10, 50, 100}`, `max_depth ∈ {5, 10, 20}`, `criterion ∈ {gini, entropy}`.
      `train_fraction` reproduces the 10% / 30% / 100% training-size experiment.
 
-Note: for 15 regions the table also lists a `<region>_CortexThickness` feature next to
-`<region>_ThickAvg`. These features are kept in the list but are not derived until their original
-definition is filled in (`extract_freesurfer_features.py` reports them as missing; run with
-`--allow-missing` until then).
+The 178 input columns include 13 regional `<region>_CortexThickness` aliases of the corresponding
+`<region>_ThickAvg` values, as confirmed by the authors. The extractor preserves these duplicate
+columns to match the original feature representation.
 
 ## CNN (`cnn/`)
 
@@ -40,7 +39,7 @@ UNETR models.
 
 ```bash
 python -m baselines.anatomical.extract_freesurfer_features --manifest data/manifests/adni.csv \
-    --features baselines/anatomical/features_paper.txt --allow-missing --out data/features/adni_anatomical.csv
+    --features baselines/anatomical/features_paper.txt --out data/features/adni_anatomical.csv
 python -m baselines.anatomical.train_linear --cfg baselines/configs/anatomical_ad.yaml
 python -m baselines.cnn.train_resnet --cfg baselines/configs/cnn_ad.yaml
 # or on SLURM: sbatch baselines/jobs/run_baseline.sh cnn_ad
