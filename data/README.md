@@ -46,7 +46,7 @@ that no group appears in two splits.
 | Parkinson's disease | PPMI, 1,572 scans | PPMI, 460 scans | — | PD diagnosis (PDDXDATE) vs. control |
 | Epilepsy | OpenNeuro, 82 participants; the same training cohort is used for checkpoint monitoring because no independent validation subset was created | OpenNeuro, 81 participants | EPISURG patients (n=268) + OpenNeuro test controls as negatives | FCD/epilepsy = 1, control = 0 |
 | IDH mutation | UCSF-PDGM, 80% of participants | UCSF-PDGM, 20% of participants | — | any IDH mutation vs. wild type; T1 and T1-CE are separate samples, predictions averaged per participant |
-| Whole-tumor segmentation | BraTS, 1,000 participants (also a 10% subset) | BraTS, 251 participants | — | labels 1+2+3; T1 and T1-CE used for training, T1-CE for testing |
+| Whole-tumor segmentation | BraTS, 1,000 participants | BraTS, 251 participants | — | labels 1+2+3; T1 and T1-CE used for training, T1-CE for testing |
 | Stroke-lesion segmentation | ATLAS, 21 sites (355 scans) | ATLAS, 12 sites (300 scans) | — | manual lesion mask |
 | Brain age | Healthy UKBB (excluding the holdout and 274 participants with CNS or neurocognitive ICD-10 codes) + HCP + CamCAN + IXI | UKBB monitoring/evaluation holdout, 6,950 scans | Healthy ADNI (n=2,791) and NACC (n=1,136) participants under 90 | chronological age at scan |
 

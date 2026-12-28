@@ -1,7 +1,7 @@
 # 3D U-Net trained from scratch (baseline).
 # BraTS 2023 Adult Glioma, whole tumor (labels 1+2+3). Participant-level split: 1,000 train /
 # 251 test participants. Native T1 and T1-CE are separate single-channel training samples; the
-# test CSV lists only the T1-CE scans. Set train_fraction: 0.1 for the 10%-training-data experiment.
+# test CSV lists only the T1-CE scans.
 kind: unet
 roi: [128, 128, 128]
 train_csv: /path/to/data/BraTS2023_train.csv

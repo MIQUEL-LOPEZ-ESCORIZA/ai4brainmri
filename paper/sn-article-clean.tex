@@ -182,6 +182,8 @@ Our overarching goal is to compare the three main strategies to obtain features 
 
 In the case of ViTs pretrained on a large general-population cohort, we show that anatomical information is learned already during the pretraining stage, when the learned features become increasingly predictive of different brain structures. Inspired by this observation, we propose a novel pretraining strategy  (Anatomy Segmentation Pretraining or ASP), which aims to incorporate explicit anatomical grounding in the training of neuroimaging foundation models. As described in the Methods section, this is achieved by forcing the model to perform segmentation of relevant brain structures during pretraining. While this approach shows no consistent advantage over the other strategies across the clinical tasks, it yields the most accurate brain age estimates among the models that we compare, and its advantage is largest on the external cohorts.
 
+Previous studies have also compared simple and complex models for structural brain MRI. Linear models performed about as well as deep networks for predicting age and sex from UK Biobank images~\citep{schulz2020different}, and CNNs did not outperform a support vector machine with voxel-based features for Alzheimer's disease classification~\citep{wen2020convolutional}. More recently, FreeSurfer features outperformed several generic self-supervised methods for Alzheimer's disease classification, and a self-supervised method that incorporates these features improved on them in some of the comparisons~\citep{reynolds2026cautionary}. In a comparison of structural MRI foundation models for predicting age, sex and body-mass index, some models outperformed a FreeSurfer baseline, whereas others, including BrainIAC, did not do so consistently~\citep{encin2026comparative}. Our study extends these comparisons to seven tasks, including diagnosis of several diseases and segmentation, with evaluation on external cohorts.
+
 Several studies have explored incorporating anatomical information into brain MRI pretraining. QuickNAT~\citep{roy2019quicknat} used automatically generated FreeSurfer segmentation labels to pretrain a neuroanatomical segmentation network, which was then finetuned on manual annotations. API-MAE~\citep{wang2023improving} incorporated an atlas-based anatomical prior into the masking strategy of masked autoencoders for tumor segmentation, while DAMT~\citep{kim2024domain} combined brain parcellation and morphological prediction with several self-supervised objectives to pretrain a Swin transformer from scratch. More recently, AnatCL~\citep{barbano2025anatomical} leveraged regional anatomical measurements to guide contrastive representation learning. Together, these works establish the potential of anatomy-guided learning, but differ in the anatomical information used, the pretraining objectives, and the resulting representations. The approach proposed here differs from them in three respects. First, it is a continued-pretraining stage applied to an already converged masked autoencoder, in which segmentation alternates with masked-autoencoder updates so that the self-supervised features are retained. Second, the segmentation is predicted from the global ViT embedding by a lightweight decoder without skip connections, so that the anatomical information must be encoded in the representation that is later used for downstream tasks. Third, a region prompt makes voxel-level supervision of many brain regions memory-efficient in 3D. A detailed comparison is provided in Supplementary Table~\ref{tab:related_work}.
 
 In summary, this comparative study finds no consistent difference in diagnostic performance between explicit anatomical features and representations learned by advanced deep learning models, across clinical cohorts ranging from dozens to thousands of training examples. Furthermore, we introduce a simple anatomy-guided pretraining framework that explicitly leverages anatomical information to enhance the pretraining of neuroimaging foundation models.
@@ -295,10 +297,10 @@ The training cohort consists of n=1,453 participants from ADNI~\citep{petersen20
 For the internal test cohort and six external cohorts, ASP ViT has the highest macro-AUC, but the difference with respect to the CNN and the anatomical logistic regression model is only statistically significant for OASIS 2. We didn't apply BrainIAC to this task because its pretraining cohort includes several of our external test cohorts.
 \item \textbf{Diagnostics of Parkinson's disease:} The goal is to distinguish between patients with Parkinson's and healthy controls. A training cohort (n=1,572 scans) and an internal test cohort (n=460 scans) were extracted from PPMI~\citep{marek2011parkinson}, with no participant in both. The Pretrained ViT achieves the highest AUC, but the difference is only statistically significant with respect to BrainIAC. 
 \item \textbf{Detection of tumor IDH mutations:} The goal is to identify brain tumors with Isocitrate Dehydrogenase (IDH) mutation. A training cohort (n=1,874 scans) and an internal test cohort (n=106 scans) were extracted from UCSF-PDGM~\citep{calabrese2022university}, which contains labels obtained via genetic sequencing of tissue acquired during biopsy or resection. The T1-weighted scans, native or contrast-enhanced, are used as separate single-channel inputs, and predictions are averaged per participant. ASP ViT achieves the highest AUC, but the difference with the remaining models is not statistically significant. 
-\item \textbf{Diagnostics of epilepsy:} The goal is to distinguish between patients with epilepsy and healthy controls. A training cohort (n=82 participants) and an internal test cohort (n=81 participants) were extracted from OpenNeuro~\citep{schuch2023open}. The models were also applied to Episurg  \citep{perez2021self}, an independent cohort containing only epilepsy cases (n=268 participants). For an external AUROC, the EPISURG patients were combined with the healthy controls of the OpenNeuro test cohort, none of whom was used for training. 
+\item \textbf{Diagnostics of epilepsy:} The goal is to distinguish between patients with epilepsy and healthy controls. A training cohort (n=82 participants) and an internal test cohort (n=81 participants) were extracted from OpenNeuro~\citep{schuch2023open}. The models were also applied to Episurg  \citep{perez2021self}, an independent cohort containing only epilepsy cases (n=268 participants). 
 %For cross-dataset evaluation, the Episurg  \citep{perez2021self} epilepsy cases (n=268) were evaluated against the healthy-control group from OpenNeuro, since Episurg does not contain healthy controls. 
-ASP ViT achieves the highest AUC (0.751, 95\% CI 0.64--0.86, followed by 0.739 for the Pretrained ViT), but the difference with the remaining models is not statistically significant. On the external evaluation, ASP ViT reaches an AUROC of 0.872 (Supplementary Table~\ref{tab:sc_LoRA_classification}). We could not apply the CNN to this task due to the limited training data.
-\item \textbf{Whole tumor segmentation:} The goal is delineation of adult brain gliomas. A training cohort (n=1,000 participants) and an internal test cohort (n=251 participants) were extracted from the BraTS 2023 Adult Glioma challenge~\citep{baid2021rsna, menze2014multimodal, bakas2017advancing}; native and contrast-enhanced T1-weighted scans are used for training and contrast-enhanced scans for evaluation. The U-Net achieved the highest Dice score (slightly above ASP ViT), but the difference is only statistically significant with respect to UNETR. If the training data is reduced to 10\%, ASP and Pretrained ViT outperform U-Net and UNETR.
+ASP ViT achieves the highest AUC (0.751, 95\% CI 0.64--0.86, followed by 0.739 for the Pretrained ViT), but the difference with the remaining models is not statistically significant. We could not apply the CNN to this task due to the limited training data.
+\item \textbf{Whole tumor segmentation:} The goal is delineation of adult brain gliomas. A training cohort (n=1,000 participants) and an internal test cohort (n=251 participants) were extracted from the BraTS 2023 Adult Glioma challenge~\citep{baid2021rsna, menze2014multimodal, bakas2017advancing}; native and contrast-enhanced T1-weighted scans are used for training and contrast-enhanced scans for evaluation. The U-Net achieved the highest Dice score (slightly above the Pretrained ViT, followed by ASP ViT), but the difference is only statistically significant with respect to UNETR.
  \item \textbf{Segmentation of stroke lesions:} The goal is segmentation of brain lesions associated with stroke. A training cohort (n=355 scans from 21 acquisition sites) and an internal test cohort (n=300 scans from 12 other sites) were extracted from ATLAS R2.0~\citep{liew2022large}, so that no site contributes to both. The Pretrained ViT achieved the highest Dice score (slightly above ASP ViT), but the difference is only statistically significant with respect to UNETR.
 \end{itemize}
 
@@ -472,7 +474,7 @@ To adapt the pretrained ViTs for downstream applications, we feed the resulting 
 
 \end{itemize}
 
-\textbf{Data splits and model selection.} All distinct training, validation and test splits were defined at the participant level, so that scans of the same participant never appear in more than one split; ATLAS used the stricter site-level split described above. Except for epilepsy, hyperparameters and checkpoints were selected on validation data drawn from the training cohort of each task (e.g., early stopping on validation loss). Owing to the small epilepsy development cohort ($n=82$), no independent validation subset was created; the training cohort was also used for checkpoint monitoring. The held-out OpenNeuro test cohort ($n=81$) and the EPISURG external cohort were not used for optimization or model selection. None of the disease cohorts used for downstream evaluation is part of the pretraining cohort. The UKBB participants in the internal age-estimation monitoring/evaluation holdout were excluded from MAE and ASP optimization. This holdout was used for prespecified linear-probe monitoring of representation quality during pretraining (Figure~\ref{fig:ASP}(b)), but not to optimize model parameters or select hyperparameters or checkpoints, and was subsequently used for internal age-estimation evaluation.
+\textbf{Data splits and model selection.} All distinct training, validation and test splits were defined at the participant level, so that scans of the same participant never appear in more than one split; ATLAS used the stricter site-level split described above. Except for epilepsy, hyperparameters and checkpoints were selected on validation data drawn from the training cohort of each task (e.g., early stopping on validation loss). Owing to the small epilepsy development cohort ($n=82$), no independent validation subset was created; the training cohort was also used for checkpoint monitoring. The held-out OpenNeuro test cohort ($n=81$) and the EPISURG external cohort were not used for optimization or model selection. None of the disease cohorts used for downstream evaluation is part of the pretraining cohort. The UKBB participants in the internal age-estimation monitoring/evaluation holdout were excluded from MAE and ASP optimization. This holdout was used for linear-probe monitoring of representation quality during pretraining (Figure~\ref{fig:ASP}(b)), but not to optimize model parameters or select hyperparameters or checkpoints, and was subsequently used for internal age-estimation evaluation.
 
 %For downstream tasks, the pretrained encoder was adapted using two complementary strategies: linear probing and finetuning. In all cases, input volumes were padded to \(256\times256\times256\), and \(128\times128\times128\) 3D crops were used as input to the ViT. For image-level tasks, predictions were obtained by attaching a task-specific linear head to the CLS token. Additional implementation details and are provided in the Appendix Section~\ref{sec:mae_additional}. For dense prediction tasks, namely stroke lesion and whole-tumor segmentation, the pretrained ViT encoder was combined with a U-Net–style decoder that upsamples the encoder features and predicts a class label for each voxel.
 
@@ -769,7 +771,7 @@ We also highly appreciate BioRender team (https://BioRender.com) for making vivi
 \label{sec:pretraining_data}
 \textbf{UK Biobank (UKBB)}\citep{sudlow2015uk}: The UK Biobank study is a large-scale population-based study that includes a diverse collection of health, demographic, and lifestyle information to explore aging, disease, and cognitive functioning. It provides rich neuroimaging data for studying brain structure, function, and their relationship with various diseases. Our study focused on participants from the imaging-genomics population who had at least one brain MRI scan. UKBB acquired T1-weighted brain MRI data using 3T Siemens Skyra MRI scanner and the Magnetization Prepared Rapid Gradient Echo (MPRAGE) sequence. Some participants (7.79\% in our data freeze) receive a second scan within 2 years after their initial scan. Our collection is based on data available in March, 2024. 
 
-\textbf{Human Connectome Project (HCP)}\citep{harms2018extending, bookheimer2019lifespan}: The Human Connectome Project Lifespan Project focused on gathering data from healthy adults to build a high-quality dataset for comparability with other populations. The HCP-Aging (age 36-60 years) and HCP-Development (age 5-21 years) investigate healthy aging at different development stages. All imaging follow the same Siemens Prisma protocol. Current data release include cross-sectional visit 1 structural brain imaging data.
+\textbf{Human Connectome Project (HCP)}\citep{harms2018extending, bookheimer2019lifespan}: The Human Connectome Project Lifespan Project focused on gathering data from healthy adults to build a high-quality dataset for comparability with other populations. The HCP-Aging (age 36 to over 100 years) and HCP-Development (age 5-21 years) investigate healthy aging at different development stages. All imaging follow the same Siemens Prisma protocol. Current data release include cross-sectional visit 1 structural brain imaging data.
 
 \textbf{Cambridge Centre for Ageing and Neuroscience (CamCAN)}\citep{taylor2017cambridge}: Cambridge Centre for Ageing and Neuroscience investigates how healthy people retain cognitive abilities as they age. The project uses data from interviews, brain scans, and cognitive experiments. T1-weighted MRI scans are collected using a standardized protocol to ensure high-quality and consistent imaging across the participant cohort.
 
@@ -791,7 +793,7 @@ We include all available T1 structural MRI images for all participants as of the
 \textbf{Australian Imaging, Biomarkers \& Lifestyle (AIBL)}\citep{ellis2006australian}: Data used in the preparation of this article was obtained from the Australian Imaging Biomarkers and Lifestyle flagship study of ageing (AIBL). See www.aibl.csiro.au for further details. We include available T1 MRI images from the AIBL study, which are made available via LONI (Laboratory of Neuroimaging, USC) infrastructure. 
 
 
-\textbf{Mild Cognitive Impairment and Alzheimer’s Disease Neuroimaging Database (MIRIAD)}\citep{malone2013miriad}: We include 705 T1 MRI images (of 69 unique subjects) from the MIRIAD study, which focuses on the transition from mild cognitive impairment (MCI) to Alzheimer's disease, including neuroimaging and cognitive data. All scans were conducted on the same 1.5 T Signa MRI scanner (GE Medical systems, Milwaukee, WI) and acquired by the same radiographer. 
+\textbf{Minimal Interval Resonance Imaging in Alzheimer’s Disease (MIRIAD)}\citep{malone2013miriad}: We include 705 T1 MRI images (of 69 unique subjects) from the MIRIAD study, which followed patients with mild to moderate Alzheimer's disease and healthy controls with repeated scans at short intervals. All scans were conducted on the same 1.5 T Signa MRI scanner (GE Medical systems, Milwaukee, WI) and acquired by the same radiographer. 
 
 % \textbf{Neuroimaging of Frontotemporal Dementia (NIFD)}\citep{manera2019frontotemporal}: The NIFD study provides valuable neuroimaging data on frontotemporal dementia (FTD) and its variants. The dataset includes data from individuals diagnosed with various subtypes of FTD, other forms of dementia, and healthy controls, enabling comprehensive analysis across different neurodegenerative conditions.
 
@@ -1409,7 +1411,7 @@ ADNI &
 \makecell{0.7055 \\ {[0.6719, 0.7395]}} &
 \makecell{0.7470 \\ {[0.7165, 0.7798]}} &
 \makecell{0.7398 \\ {[0.7144, 0.7721]}} &
-\makecell{0.7586 \\ {[0.7279, 0.7874]}} &
+\makecell{0.7748 \\ {[0.7654, 0.8050]}} &
 \makecell{0.7529 \\ {[0.7203, 0.7834]}} \\
 
 NACC &
@@ -1417,7 +1419,7 @@ NACC &
 \makecell{0.7510 \\ {[0.7187, 0.7901]}} &
 \makecell{0.7931 \\ {[0.7527, 0.8463]}} &
 \makecell{0.8061 \\ {[0.7546, 0.8516]}} &
-\makecell{0.7954 \\ {[0.7566, 0.8531]}} &
+\makecell{0.7954 \\ {[0.7680, 0.8221]}} &
 \makecell{0.8216 \\ {[0.7741, 0.8661]}} \\
 
 AIBL &
@@ -1496,7 +1498,7 @@ ADNI & Soft &
 \makecell{0.8873\\{[0.8551, 0.9201]}} &
 \makecell{0.7445\\{[0.7099, 0.7742]}} &
 \makecell{0.6926\\{[0.6532, 0.7389]}} &
-0.7748\\
+\makecell{0.7748\\{[0.7654, 0.8050]}}\\
 ADNI & Rigid &
 \makecell{0.8442\\{[0.8165, 0.8762]}} &
 \makecell{0.7184\\{[0.6887, 0.7412]}} &
@@ -1509,10 +1511,10 @@ ADNI & Multi-class &
 \makecell{0.6439\\{[0.6134, 0.6736]}}\\
 \hline
 NACC & Soft &
-\makecell{0.9287\\{[0.8977, 0.9532]}} &
-\makecell{0.8588\\{[0.8239, 0.8913]}} &
-\makecell{0.7850\\{[0.7421, 0.8231]}} &
-\makecell{0.8575\\{[0.8301, 0.8842]}}\\
+\makecell{0.8666\\{[0.8356, 0.8911]}} &
+\makecell{0.7967\\{[0.7618, 0.8292]}} &
+\makecell{0.7229\\{[0.6800, 0.7610]}} &
+\makecell{0.7954\\{[0.7680, 0.8221]}}\\
 NACC & Rigid &
 \makecell{0.9157\\{[0.8853, 0.9419]}} &
 \makecell{0.7870\\{[0.7538, 0.8140]}} &
@@ -1573,7 +1575,7 @@ As shown in Table~\ref{tab:baseline_model_choice}, ResNet-18 with input size $(1
 
 \subsection{Additional details on MAE pretraining and downstream adaptation}
 \label{sec:mae_additional}
-The pretraining cohort consisted of UKBB, HCP, CamCAN, and IXI. Ten percent of UKBB participants were excluded from MAE and ASP optimization and used for prespecified linear-probe monitoring during pretraining. This participant-level holdout, comprising 6,950 MRI scans, was not used to optimize model parameters or select hyperparameters or checkpoints and was subsequently used as the internal monitoring/evaluation cohort for age estimation.
+The pretraining cohort consisted of UKBB, HCP, CamCAN, and IXI. Ten percent of UKBB participants were excluded from MAE and ASP optimization and used for linear-probe monitoring during pretraining. This participant-level holdout, comprising 6,950 MRI scans, was not used to optimize model parameters or select hyperparameters or checkpoints and was subsequently used as the internal monitoring/evaluation cohort for age estimation.
 
 Following pretraining, the encoder was adapted using the task-specific strategies described in the main Methods: linear probing for Parkinson's disease and IDH mutation prediction, and LoRA for the remaining downstream tasks. Full fine-tuning was evaluated as an ablation against LoRA. For regression tasks, we used a one-dimensional output and optimized the model with mean squared error (MSE) loss. For classification tasks, we used a two-dimensional output and optimized with binary cross-entropy.
 
@@ -1642,9 +1644,8 @@ The full ASP model achieves the best performance on both cohorts. Removing alter
 & MIRIAD & \textbf{0.9942} & 0.9914 \\
 \midrule
 
-\multirow{2}{*}{\shortstack[c]{Epilepsy Detection}}
+Epilepsy Detection
 & Internal & 0.6398 & \textbf{0.7507} \\
-& External & 0.8359 & \textbf{0.8716} \\
 \bottomrule
 \end{tabular}
 \caption{Comparison of ASP (FF/Full-Finetuning) and ASP (LoRA) AUROC performance across classification tasks.}
