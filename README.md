@@ -16,7 +16,7 @@ T1-weighted brain MRI:
    thicknesses;
 2. **Supervised CNNs**: a 3D ResNet-18 for classification and regression, and a 3D U-Net for segmentation;
 3. **Pretrained vision transformers**: a 3D ViT-B pretrained by masked autoencoding (MAE) on
-   ~70,000 scans, adapted to each task with LoRA.
+   a data pool of ~70,000 scans (excluding the monitoring holdout from optimization), adapted with LoRA (rank 1, alpha 256, dropout 0.1) or linear probing (Parkinson's disease and IDH mutation).
 
 We compare them across seven clinical tasks and 18 open and controlled-access research datasets (~96,000 scans from ~80,000
 participants). The tasks are Alzheimer's disease diagnosis (internal plus seven external cohorts),
@@ -30,7 +30,7 @@ alone on the frozen encoder; then segmentation epochs alternate with MAE epochs 
 features are not forgotten.
 
 **This repository covers the whole pipeline**: preprocessing, the three model families, ASP, every
-downstream task, and the paired statistical comparison. Each component maps to a section of the
+downstream task, and optional paired statistical comparison tools. The paper itself reports descriptive bootstrap intervals, not paired hypothesis tests. Each component maps to a section of the
 paper, as listed in the table below.
 
 ## Paper → code map
@@ -94,7 +94,7 @@ python -m downstream.segmentation.train_segmentation --cfg downstream/configs/se
 python -m baselines.anatomical.train_linear --cfg baselines/configs/anatomical_ad.yaml
 python -m baselines.cnn.train_resnet        --cfg baselines/configs/cnn_ad.yaml
 
-# 5. Paired comparison of all models on the same test scans
+# 5. Optional paired robustness comparison (not part of the reported paper analysis)
 python -m analysis.compare_models --metric ad_macro_auc --subject-col subject_id --cohort-col source_dataset \
     --reference asp --predictions asp=results/predictions/ad_diagnosis_asp.csv \
     mae=results/predictions/ad_diagnosis_mae.csv anat=results/predictions/ad_anatomical.csv cnn=results/predictions/ad_cnn.csv

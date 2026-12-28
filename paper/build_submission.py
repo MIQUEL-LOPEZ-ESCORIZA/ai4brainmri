@@ -8,7 +8,6 @@ to the numbers assigned by the combined master.
 from __future__ import annotations
 
 import argparse
-import re
 import shutil
 import subprocess
 import zipfile
@@ -54,15 +53,7 @@ def standalone_manuscript(master: str) -> str:
     return freeze_supplementary_refs(main) + "\n\n\\end{document}\n"
 
 
-def bibliography_labels(bbl: str) -> str:
-    keys = re.findall(r"\\bibitem(?:\[[^]]*\])?\{([^}]+)\}", bbl)
-    if not keys:
-        raise ValueError("No \\bibitem entries found in the clean .bbl file")
-    definitions = [rf"\bibcite{{{key}}}{{{{{index}}}{{}}{{{{}}}}{{{{}}}}}}" for index, key in enumerate(keys, 1)]
-    return "\\makeatletter\n" + "\n".join(definitions) + "\n\\makeatother\n"
-
-
-def standalone_supplement(master: str, bib_labels: str) -> str:
+def standalone_supplement(master: str) -> str:
     begin_document = r"\begin{document}"
     begin_appendices = r"\begin{appendices}"
     end_appendices = r"\end{appendices}"
@@ -91,9 +82,8 @@ Boyang Yu, Miquel Lopez Escoriza, Long Chen, Arjun V. Masurkar, Narges Razavian,
         + "\n"
         + heading.strip()
         + "\n"
-        + bib_labels
         + body
-        + "\n\\end{document}\n"
+        + "\n\\bibliography{sn-bibliography}\n\\end{document}\n"
     )
 
 
@@ -133,7 +123,8 @@ Editable source
 Epilepsy result
 ---------------
 Figure 2 reports the epilepsy ASP-LoRA AUROC as 0.7507 with a 95% confidence interval of
-0.64-0.86, taken from the authors' repeated ASP-LoRA evaluation. It replaces the earlier error bar.
+0.66-0.84, as reported by the authors. No new experiments were conducted.
+The supplementary document includes its own numbered bibliography.
 """,
         encoding="utf-8",
     )
@@ -152,20 +143,19 @@ def build(output: Path, archive: Path) -> None:
     clean_master = clean_master_path.read_text(encoding="utf-8")
     marked_master = marked_master_path.read_text(encoding="utf-8")
 
-    # Ensure the bibliography is current; it also supplies stable citation numbers to the SI.
+    # Ensure the combined bibliography and reference numbering are current.
     subprocess.run(
         ["tectonic", "--keep-logs", "--keep-intermediates", clean_master_path.name],
         cwd=PAPER_DIR,
         check=True,
     )
     clean_bbl_path = PAPER_DIR / "sn-article-clean.bbl"
-    bib_labels = bibliography_labels(clean_bbl_path.read_text(encoding="utf-8"))
 
     generated_sources = {
         "Manuscript_clean.tex": standalone_manuscript(clean_master),
         "Manuscript_marked.tex": standalone_manuscript(marked_master),
-        "Supplementary_Information.tex": standalone_supplement(clean_master, bib_labels),
-        "Supplementary_Information_marked.tex": standalone_supplement(marked_master, bib_labels),
+        "Supplementary_Information.tex": standalone_supplement(clean_master),
+        "Supplementary_Information_marked.tex": standalone_supplement(marked_master),
     }
     for filename, contents in generated_sources.items():
         (source_dir / filename).write_text(contents, encoding="utf-8")
@@ -175,9 +165,8 @@ def build(output: Path, archive: Path) -> None:
     shutil.copy2(clean_master_path, combined_dir / clean_master_path.name)
     shutil.copy2(marked_master_path, combined_dir / marked_master_path.name)
     shutil.copy2(clean_bbl_path, combined_dir / clean_bbl_path.name)
-    marked_bbl = PAPER_DIR / "sn-article.bbl"
-    if marked_bbl.exists():
-        shutil.copy2(marked_bbl, combined_dir / marked_bbl.name)
+    # The marked combined master regenerates its bibliography from sn-bibliography.bib.
+    # Do not copy a potentially stale .bbl from a prior build.
     for figure in (PAPER_DIR / "figures").iterdir():
         if figure.is_file():
             shutil.copy2(figure, figures_dir / figure.name)

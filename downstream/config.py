@@ -76,9 +76,9 @@ class ModelConfig:
     #   "frozen"  -- same as lock_backbone=True (head only; prefer linear_probe.py for the
     #                paper's sklearn linear probing).
     adaptation: str = "full"
-    lora_rank: int = 8
-    lora_alpha: float = 16.0
-    lora_dropout: float = 0.0
+    lora_rank: int = 1
+    lora_alpha: float = 256.0
+    lora_dropout: float = 0.1
     lora_targets: list = field(default_factory=lambda: ["qkv"])
 
 

@@ -20,5 +20,6 @@ predictions_csv: results/predictions/seg_atlas_mae.csv
 model:
   pretrained: /path/to/checkpoints/mae_pretrained.pt
   adaptation: lora
-  lora_rank: 8   # TODO(authors): confirm
-  lora_alpha: 16
+  lora_rank: 1
+  lora_alpha: 256
+  lora_dropout: 0.1

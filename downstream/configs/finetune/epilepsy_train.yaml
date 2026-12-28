@@ -17,8 +17,9 @@ model:
   pretrained: /path/to/checkpoints/asp_pretrained.pth
   num_classes: 2
   adaptation: lora # paper default; see the *_full_finetune.yaml variant for the ablation
-  lora_rank: 8      # TODO(authors): confirm the rank/alpha used for the paper runs
-  lora_alpha: 16
+  lora_rank: 1
+  lora_alpha: 256
+  lora_dropout: 0.1
   save_path: checkpoints/epilepsy.pt
 
 train:

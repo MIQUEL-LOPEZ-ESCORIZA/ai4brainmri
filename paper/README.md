@@ -11,3 +11,9 @@ LaTeX source of the manuscript (Springer Nature `sn-jnl` template, `sn-nature` s
 * **Overleaf.** Import the GitHub repository and select `paper/sn-article-clean.tex` for the clean
   manuscript or `paper/sn-article.tex` for the marked revision.
   The `latexmkrc` at the repository root makes the class, bibliography style and figures in `paper/` visible to the compiler.
+
+To rebuild the clean standalone manuscript, clean standalone supplement (with its own references), and marked equivalents, run:
+
+```bash
+python paper/build_submission.py --output ../scientific-reports-submission-final --archive ../scientific-reports-submission.zip
+```

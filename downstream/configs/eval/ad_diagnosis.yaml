@@ -16,8 +16,8 @@ model:
   pretrained: checkpoints/ad_diagnosis.pt # output of ../finetune/ad_diagnosis_train.yaml
   num_classes: 2
   adaptation: lora # must match the training config, so the LoRA adapters exist before loading
-  lora_rank: 8
-  lora_alpha: 16
-
+  lora_rank: 1
+  lora_alpha: 256
+  lora_dropout: 0.1
 train:
   smooth_mci_label: true # selects the pairwise AD_CN/AD_MCI/MCI_CN macro-AUC in evaluate.py

@@ -1,8 +1,9 @@
-# Final evaluation of the epilepsy_train.yaml checkpoint on the external EPISURG cohort
+# Historical mixed-cohort evaluation of the epilepsy_train.yaml checkpoint (not a paper AUROC)
 # (independent data source, per paper Methods "Diagnostics of epilepsy"). EPISURG contains only
 # epilepsy patients (n=268 preoperative T1 scans), so an AUROC needs negatives: the test CSV
 # combines all EPISURG patients (label 1) with the healthy controls of the held-out OpenNeuro test
-# half (label 0), none of whom were used for training. Reports bootstrap-CI'd AUROC.
+# half (label 0), none of whom were used for training. The manuscript instead reports only
+# the descriptive EPISURG probability distribution; this optional mixed-cohort AUROC is not reported.
 task_name: epilepsy_episurg_eval
 
 data:
@@ -16,8 +17,8 @@ model:
   pretrained: checkpoints/epilepsy.pt # output of ../finetune/epilepsy_train.yaml
   num_classes: 2
   adaptation: lora # must match the training config, so the LoRA adapters exist before loading
-  lora_rank: 8
-  lora_alpha: 16
-
+  lora_rank: 1
+  lora_alpha: 256
+  lora_dropout: 0.1
 train:
   smooth_mci_label: false

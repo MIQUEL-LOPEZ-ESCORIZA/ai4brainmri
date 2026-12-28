@@ -97,7 +97,9 @@ the full explanation):
 |---|---|---|---|
 | AD diagnosis | LoRA (FF variant: `ad_diagnosis_train_full_finetune.yaml`) | `ad_diagnosis_train.yaml` | `ad_diagnosis.yaml` — broad multi-cohort test set (ADNI internal + NACC/AIBL/OASIS1-4/MIRIAD external), per-cohort breakdown via `data.cohort_col: source_dataset` |
 | Brain age | LoRA, regression (FF variant: `healthy_aging_train_full_finetune.yaml`) | `healthy_aging_train.yaml` | `healthy_aging.yaml` (internal UK Biobank), `healthy_aging_external.yaml` (external NACC, healthy subjects only) |
-| Epilepsy detection | LoRA (FF variant: `epilepsy_train_full_finetune.yaml`) | `epilepsy_train.yaml` | `epilepsy_internal.yaml` (OpenNeuro), `epilepsy_episurg.yaml` (external EPISURG) |
+| Epilepsy detection | LoRA (FF variant: `epilepsy_train_full_finetune.yaml`) | `epilepsy_train.yaml` | `epilepsy_internal.yaml` (OpenNeuro), `epilepsy_episurg.yaml` (historical mixed-cohort analysis; not a reported paper AUROC) |
+
+The author-confirmed paper LoRA settings are rank 1, alpha 256 and dropout 0.1; training and evaluation configurations use these values.
 
 Each eval config's `model.pretrained` points at the checkpoint its matching train config saved
 (`checkpoints/<task>.pt`) and is loaded with `model.py::load_finetuned_checkpoint` — `evaluate.py`
@@ -117,6 +119,8 @@ no progression configs, no concordance-index code.
 | Parkinson's diagnosis | Shared pool (PPMI) | `parkinsons.yaml` |
 | Epilepsy detection (internal) | Shared pool (OpenNeuro) | `epilepsy.yaml` |
 | Epilepsy detection (external) | Shared pool (OpenNeuro → EPISURG) | `epilepsy_episurg.yaml` |
+
+The paper reports internal OpenNeuro AUROC and the external EPISURG positive-case probability distribution only. The mixed EPISURG/OpenNeuro evaluation configurations are retained for historical analysis, not as paper results.
 
 Epilepsy has both a fine-tuning and a linear-probing path — the original repo did both and
 compared them. `parkinsons.yaml` and `epilepsy.yaml`/`epilepsy_episurg.yaml` all point
@@ -185,7 +189,7 @@ by `evaluate.py` and `linear_probe.py`:
 
 - **Bootstrap confidence intervals** (`bootstrap_ci`) — 1000 scan-level resamples, 95% CI,
   percentile method. This matches `notebooks/confidence_interval.ipynb`'s `add_bootstrap_CI`,
-  which backs every "difference is/isn't statistically significant" claim in the paper. An
+  which underlies the paper's descriptive uncertainty summaries; no formal paired significance test is reported. An
   optional participant-level cluster bootstrap is available by setting
   `data.bootstrap_unit: participant`; it is a sensitivity analysis, not the reported procedure.
 - **The 3-way pairwise AD-diagnosis macro-AUC** (`pairwise_ad_aucs`) — AD-vs-CN, AD-vs-MCI,
@@ -220,3 +224,5 @@ This pipeline intentionally does not reproduce a few things from the original
 - **The classifier head's LR floor** scales with its 100x-higher base LR (one shared cosine
   schedule across both param groups) rather than sharing the encoder's absolute LR floor — see
   the comment in `engine.py::build_optimizer`.
+
+For dementia, macro-AUC uses the available diagnostic class pairs (MIRIAD: AD vs CN only). The historical componentwise macro interval approximation in `metrics.py` averages their bootstrap endpoints; it is not a formal paired test or a participant-clustered interval. The manuscript interprets reported intervals descriptively.

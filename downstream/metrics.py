@@ -70,7 +70,9 @@ def bootstrap_ci(metric_fn, y_true, y_pred, n_bootstrap: int = 1000, ci: float =
 
 def pairwise_ad_aucs(raw_label, prob_ad, n_bootstrap: int = 1000, groups=None) -> dict:
     """Three pairwise AD-diagnosis AUCs (AD-vs-CN, AD-vs-MCI, MCI-vs-CN) plus their macro
-    average, each with a bootstrap CI. `raw_label` is 0 (CN) / 0.5 (MCI) / 1 (AD);
+    average over available class pairs, each with a bootstrap CI. The macro interval averages
+    component interval endpoints and is a descriptive summary, not a joint bootstrap CI.
+    `raw_label` is 0 (CN) / 0.5 (MCI) / 1 (AD);
     `prob_ad` is the predicted P(AD). See the module docstring for how this differs from the
     original notebooks' version.
     """
@@ -79,12 +81,18 @@ def pairwise_ad_aucs(raw_label, prob_ad, n_bootstrap: int = 1000, groups=None) -
     for name, (pos, neg) in _AD_DIAGNOSIS_PAIRS.items():
         mask = (raw_label == pos) | (raw_label == neg)
         y_true = (raw_label[mask] == pos).astype(int)
+        # Some external cohorts (e.g., MIRIAD) do not include all three diagnosis groups.
+        if len(np.unique(y_true)) < 2:
+            continue
         g = None if groups is None else np.asarray(groups)[mask]
         results[name] = bootstrap_ci(roc_auc_score, y_true, prob_ad[mask], n_bootstrap, groups=g)
+    if not results:
+        raise ValueError("AUROC requires at least two available diagnostic groups")
+    components = list(results.values())
     results["macro"] = {
-        "value": float(np.mean([results[k]["value"] for k in _AD_DIAGNOSIS_PAIRS])),
-        "ci_lower": float(np.mean([results[k]["ci_lower"] for k in _AD_DIAGNOSIS_PAIRS])),
-        "ci_upper": float(np.mean([results[k]["ci_upper"] for k in _AD_DIAGNOSIS_PAIRS])),
+        "value": float(np.mean([r["value"] for r in components])),
+        "ci_lower": float(np.mean([r["ci_lower"] for r in components])),
+        "ci_upper": float(np.mean([r["ci_upper"] for r in components])),
     }
     return results
 
