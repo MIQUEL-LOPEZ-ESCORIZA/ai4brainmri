@@ -14,6 +14,6 @@ model:
   pretrained: checkpoints/healthy_aging.pt # output of ../finetune/healthy_aging_train.yaml
   num_classes: 1
   adaptation: lora # must match the training config, so the LoRA adapters exist before loading
-  lora_rank: 1
-  lora_alpha: 256
-  lora_dropout: 0.1
+  lora_rank: 512
+  lora_alpha: 2048
+  lora_dropout: 0.0

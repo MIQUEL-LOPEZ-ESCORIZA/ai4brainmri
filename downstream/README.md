@@ -99,7 +99,7 @@ the full explanation):
 | Brain age | LoRA, regression (FF variant: `healthy_aging_train_full_finetune.yaml`) | `healthy_aging_train.yaml` | `healthy_aging.yaml` (internal UK Biobank), `healthy_aging_external.yaml` (external NACC, healthy subjects only) |
 | Epilepsy detection | LoRA (FF variant: `epilepsy_train_full_finetune.yaml`) | `epilepsy_train.yaml` | `epilepsy_internal.yaml` (OpenNeuro), `epilepsy_episurg.yaml` (historical mixed-cohort analysis; not a reported paper AUROC) |
 
-The author-confirmed paper LoRA settings are rank 1, alpha 256 and dropout 0.1; training and evaluation configurations use these values.
+The author-confirmed paper LoRA settings are rank 512, alpha 2048 and no dropout for brain age, and rank 1, alpha 256 and dropout 0.1 for the other LoRA tasks; training and evaluation configurations use these values.
 
 Each eval config's `model.pretrained` points at the checkpoint its matching train config saved
 (`checkpoints/<task>.pt`) and is loaded with `model.py::load_finetuned_checkpoint` — `evaluate.py`

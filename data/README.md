@@ -45,7 +45,7 @@ that no group appears in two splits.
 | Alzheimer's diagnosis | ADNI, 1,453 participants (10% of them for validation) | ADNI, 364 participants | NACC, AIBL, OASIS-1/2/3/4, MIRIAD (all participants) | CN = 0, MCI = 0.5, AD = 1; metric: macro-AUC of AD-vs-CN, AD-vs-MCI, MCI-vs-CN |
 | Parkinson's disease | PPMI, 1,572 scans | PPMI, 460 scans | — | PD diagnosis (PDDXDATE) vs. control |
 | Epilepsy | OpenNeuro, 82 participants; the same training cohort is used for checkpoint monitoring because no independent validation subset was created | OpenNeuro, 81 participants | EPISURG patients (n=268); descriptive predicted probabilities only | FCD/epilepsy = 1, control = 0 |
-| IDH mutation | UCSF-PDGM, 1,874 scans | UCSF-PDGM, 106 scans | — | any IDH mutation vs. wild type; T1 and T1-CE are separate samples, predictions averaged per participant |
+| IDH mutation | UCSF-PDGM, 383 participants (training and validation) | UCSF-PDGM, 106 participants | — | any IDH mutation vs. wild type; T1 and T1-CE are separate samples, predictions averaged per participant |
 | Whole-tumor segmentation | BraTS, 1,000 participants | BraTS, 251 participants | — | labels 1+2+3; T1 and T1-CE used for training, T1-CE for testing |
 | Stroke-lesion segmentation | ATLAS, 21 sites (355 scans) | ATLAS, 12 sites (300 scans) | — | manual lesion mask |
 | Brain age | Healthy UKBB (excluding the holdout and 274 participants with CNS or neurocognitive ICD-10 codes) + HCP + CamCAN + IXI | UKBB monitoring/evaluation holdout, 6,950 scans | Healthy ADNI (n=2,791 scans) and NACC (n=1,136 scans) under 90 | chronological age at scan |
