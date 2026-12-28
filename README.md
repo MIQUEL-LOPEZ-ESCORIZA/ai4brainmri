@@ -18,7 +18,7 @@ T1-weighted brain MRI:
 3. **Pretrained vision transformers**: a 3D ViT-B pretrained by masked autoencoding (MAE) on
    a data pool of ~70,000 scans (excluding the monitoring holdout from optimization), adapted with LoRA (brain age: rank 512, alpha 2048, no dropout; other LoRA tasks: rank 1, alpha 256, dropout 0.1) or linear probing (Parkinson's disease and IDH mutation).
 
-We compare them across seven clinical tasks and 18 open and controlled-access research datasets (~96,000 scans from ~80,000
+We compare them across seven clinical tasks and 18 open and controlled-access research datasets (~95,000 scans from ~80,000
 participants). The tasks are Alzheimer's disease diagnosis (internal plus seven external cohorts),
 Parkinson's disease, epilepsy, tumor IDH mutation, whole-tumor segmentation, stroke-lesion
 segmentation, and brain age.

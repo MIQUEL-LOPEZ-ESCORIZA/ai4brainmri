@@ -25,7 +25,7 @@ Counts are after FreeSurfer quality control (scans whose `recon-all -autorecon1`
 | PPMI | Parkinson's disease | 2,032 | 1,306 | https://www.ppmi-info.org |
 | OpenNeuro ds004199 | Epilepsy (FCD II) vs. controls | 163 | 163 | https://openneuro.org/datasets/ds004199 |
 | EPISURG | External epilepsy test (patients only) | 268 | 268 | https://doi.org/10.5522/04/9996158 |
-| UCSF-PDGM | IDH mutation (T1 and T1-CE) | 1,980 | 501 | https://www.cancerimagingarchive.net (UCSF-PDGM) |
+| UCSF-PDGM | IDH mutation (T1 and T1-CE) | 978 | 489 | https://www.cancerimagingarchive.net (UCSF-PDGM) |
 | BraTS 2023 Adult Glioma | Whole-tumor segmentation (T1 and T1-CE) | 2,502 | 1,251 | https://www.synapse.org (BraTS 2023) |
 | ATLAS R2.0 | Stroke-lesion segmentation | 655 | 655 (33 sites) | https://fcon_1000.projects.nitrc.org/indi/retro/atlas.html |
 

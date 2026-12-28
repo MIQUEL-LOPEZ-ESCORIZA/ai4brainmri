@@ -153,7 +153,7 @@ Comparative Study of Anatomical and Learned Features in AI Models for Structural
 %%================================%%
 
 
-\abstract{ Artificial intelligence (AI) models for structural brain MRI obtain their features in three main ways: (1) computation of anatomical volumes, surface areas and cortical thicknesses, (2) supervised learning with convolutional neural networks (CNNs), and (3) self-supervised pretraining of vision transformer (ViT) foundation models followed by task-specific adaptation. We compare these paradigms on seven clinical tasks using 18 open and controlled-access research datasets comprising more than 96,000 T1-weighted MRI scans from approximately 80,000 participants, with evaluation on internal and external cohorts. Across the diagnostic tasks, we did not detect a consistent difference between a linear model based on anatomical features and CNNs or ViTs pretrained on tens of thousands of scans. We further show that ViTs progressively encode anatomical information during self-supervised pretraining. Building on this observation, we propose Anatomy Segmentation Pretraining (ASP), which continues the pretraining of a masked-autoencoder ViT with brain-region segmentation as an auxiliary task. ASP shows no consistent advantage on the diagnostic tasks but yields the most accurate brain age estimates, with the largest gains on two external cohorts. Our results establish anatomical features as a strong, interpretable baseline for structural MRI and suggest that explicit anatomical supervision may improve brain age estimation.}
+\abstract{ Artificial intelligence (AI) models for structural brain MRI obtain their features in three main ways: (1) computation of anatomical volumes, surface areas and cortical thicknesses, (2) supervised learning with convolutional neural networks (CNNs), and (3) self-supervised pretraining of vision transformer (ViT) foundation models followed by task-specific adaptation. We compare these paradigms on seven clinical tasks using 18 open and controlled-access research datasets comprising more than 95,000 T1-weighted MRI scans from approximately 80,000 participants, with evaluation on internal and external cohorts. Across the diagnostic tasks, we did not detect a consistent difference between a linear model based on anatomical features and CNNs or ViTs pretrained on tens of thousands of scans. We further show that ViTs progressively encode anatomical information during self-supervised pretraining. Building on this observation, we propose Anatomy Segmentation Pretraining (ASP), which continues the pretraining of a masked-autoencoder ViT with brain-region segmentation as an auxiliary task. ASP shows no consistent advantage on the diagnostic tasks but yields the most accurate brain age estimates, with the largest gains on two external cohorts. Our results establish anatomical features as a strong, interpretable baseline for structural MRI and suggest that explicit anatomical supervision may improve brain age estimation.}
 \keywords{Deep learning, pretraining, neuroimaging, brain anatomy, segmentation}
 
 %%\pacs[JEL Classification]{D8, H51}
@@ -176,7 +176,7 @@ Comparative Study of Anatomical and Learned Features in AI Models for Structural
 Advances in machine learning and computer vision have exerted a major influence on neuroimaging over the past two decades. Initially, these models relied on hand-engineered features, such as hippocampal volume or cortical thickness, combined with classical statistical models (e.g. logistic regression or support vector machines)~\citep{kloppel2008automatic, wee2012identification,popuri2020using, hwang2022disentangling}. Subsequently, modern convolutional neural networks (CNNs) enabled automatic learning of complex features, which are challenging to interpret anatomically, but achieved strong performance for a variety of neuroimaging tasks ~\citep{payan2015predictingalzheimersdiseaseneuroimaging, basaia2019automated, chang2018deep, havaei2017brain}. More recently, foundation models based on vision transformers (ViTs) ~\citep{dosovitskiy2020image} are able to learn features from vast unlabeled datasets~\citep{caron2021emerging, he2022masked}. They can then be finetuned for different downstream tasks. Several recent works adapt this approach to neuroimaging data~\citep{hatamizadeh2022unetr, cox2024brainsegfounder, tak2024foundation,zhu20253d}, for example to develop multimodal models.
 
 
-In this work, we perform a comparative study of AI models for neuroimaging, with a focus on 3D structural T1-weighted MRI scans. T1-weighted MRI is a standard imaging modality that enables visualization of anatomical detail at a high resolution and is a routine part of most clinical protocols. Figure~\ref{fig:overview} provides an overview of the study. We consider seven different clinical tasks: diagnostics of Alzheimer's disease, epilepsy, Parkinson's disease, identification of tumor IDH mutations, brain age prediction and segmentation of brain tumors and stroke lesions. Overall, we use 18 open and controlled-access research datasets with more than 96,000 MRI scans from approximately 80,000 participants for training and evaluation, including seven external cohorts for Alzheimer's disease and two external cohorts for brain age.
+In this work, we perform a comparative study of AI models for neuroimaging, with a focus on 3D structural T1-weighted MRI scans. T1-weighted MRI is a standard imaging modality that enables visualization of anatomical detail at a high resolution and is a routine part of most clinical protocols. Figure~\ref{fig:overview} provides an overview of the study. We consider seven different clinical tasks: diagnostics of Alzheimer's disease, epilepsy, Parkinson's disease, identification of tumor IDH mutations, brain age prediction and segmentation of brain tumors and stroke lesions. Overall, we use 18 open and controlled-access research datasets with more than 95,000 MRI scans from approximately 80,000 participants for training and evaluation, including seven external cohorts for Alzheimer's disease and two external cohorts for brain age.
 
 Our overarching goal is to compare the three main strategies to obtain features for AI-based modeling in neuroimaging: (1) extraction of preselected anatomical characteristics such as volumes and surfaces of brain regions, (2) supervised learning with convolutional neural networks, and (3) unsupervised pretraining of foundation vision transformers on large general-population cohorts, followed by supervised finetuning. As reported in the Results section, we did not detect a consistent difference between the three strategies across the diagnostic and segmentation tasks. In particular, complex nonlinear features learned by sophisticated AI frameworks, including foundation models trained on tens of thousands of scans, did not consistently outperform preselected anatomical features in the diagnostic tasks. Conversely, convolutional neural networks and pretrained vision transformers operate directly on the images and bypass the need for computationally intensive feature extraction, which takes about six hours per scan with FreeSurfer. 
 
@@ -243,7 +243,7 @@ In summary, this comparative study finds no consistent difference in diagnostic 
 Figure~\ref{fig:overview} provides an overview of the study. We compare the following AI models, adapted to process 3D MRI scans, across different tasks. The models are chosen to represent the main current approaches for image classification and segmentation in data-driven computer vision.   
 
 \begin{table}[t]
-\caption{Datasets used to build the pretraining cohort, and the training and evaluation cohorts for each task in the study. Scans and participants are counted after FreeSurfer quality control. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites. $^{\ddagger}$Estimated from the 5-year age categories provided with the dataset.}
+\caption{Datasets used to build the pretraining cohort, and the training and evaluation cohorts for each task in the study. Scans and participants are counted after FreeSurfer quality control. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites. $^{\ddagger}$Estimated from the 5-year age categories provided with the dataset. $^{\S}$Age and sex are for the full UCSF-PDGM dataset of 501 participants.}
 \label{tab:datasets}
 \centering
 \setlength{\tabcolsep}{5.5pt}
@@ -266,7 +266,7 @@ MIRIAD & 705 & 69 & 69.65 ± 6.88 & 55.51\% & 1039 ± 115 \\
 PPMI & 2032 & 1306 & 63.29 ± 9.58 & 40.59\% & 1119 ± 157 \\ 
 OpenNeuro & 163 & 163 & 31.4 ± 12.4$^{\ddagger}$ & 46.01\% & 1195 ± 144 \\ 
 EPISURG & 268 & 268 & NA & NA & 1102 ± 133 \\ 
-UCSF-PDGM & 1980 & 501 & 56.87 ± 15.02 & 40.32\% & NA \\ 
+UCSF-PDGM & 978 & 489 & 56.87 ± 15.02$^{\S}$ & 40.32\%$^{\S}$ & NA \\ 
 BraTS & 2502 & 1251 & NA & NA & 1103 ± 136 \\ 
 ATLAS & 655 & 655$^{\dagger}$ & NA & NA & 1445 ± 124 \\ \hline
 \end{tabular}
@@ -840,7 +840,7 @@ MIRIAD & 705 & 69 & 69.65 ± 6.88 & 55.51\% & 1039 ± 115 \\
 PPMI & 2032 & 1306 & 63.29 ± 9.58 & 40.59\% & 1119 ± 157 \\ 
 OpenNeuro & 163 & 163 & 31.4 ± 12.4$^{\ddagger}$ & 46.01\% & 1195 ± 144 \\ 
 EPISURG & 268 & 268 & NA & NA & 1102 ± 133 \\ 
-UCSF-PDGM & 1980 & 501 & 56.87 ± 15.02 & 40.32\% & NA \\ 
+UCSF-PDGM & 978 & 489 & 56.87 ± 15.02$^{\S}$ & 40.32\%$^{\S}$ & NA \\ 
 BraTS & 2502 & 1251 & NA & NA & 1103 ± 136 \\ 
 ATLAS & 655 & 655$^{\dagger}$ & NA & NA & 1445 ± 124 \\ \hline
 \end{tabular}
@@ -855,7 +855,7 @@ ATLAS & 655 & 655$^{\dagger}$ & NA & NA & 1445 ± 124 \\ \hline
     \end{itemize}
 \end{minipage}
 
-\caption{Dataset distribution in BrainATLAS. We include a total of 18 distinct neuroimaging datasets from diverse populations. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites. $^{\ddagger}$Estimated from the 5-year age categories provided with the dataset.}
+\caption{Dataset distribution in BrainATLAS. We include a total of 18 distinct neuroimaging datasets from diverse populations. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites. $^{\ddagger}$Estimated from the 5-year age categories provided with the dataset. $^{\S}$Age and sex are for the full UCSF-PDGM dataset of 501 participants.}
 \label{tab:BrainATLAS_datasets}
 \end{table}
 
