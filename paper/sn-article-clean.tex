@@ -241,7 +241,7 @@ In summary, this comparative study finds no consistent difference in diagnostic 
 Figure~\ref{fig:overview} provides an overview of the study. We compare the following AI models, adapted to process 3D MRI scans, across different tasks. The models are chosen to represent the main current approaches for image classification and segmentation in data-driven computer vision.   
 
 \begin{table}[t]
-\caption{Datasets used to build the pretraining cohort, and the training and evaluation cohorts for each task in the study. Scans and participants are counted after FreeSurfer quality control. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites.}
+\caption{Datasets used to build the pretraining cohort, and the training and evaluation cohorts for each task in the study. Scans and participants are counted after FreeSurfer quality control. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites. $^{\ddagger}$Estimated from the 5-year age categories provided with the dataset.}
 \label{tab:datasets}
 \centering
 \setlength{\tabcolsep}{5.5pt}
@@ -262,7 +262,7 @@ OASIS4 & 181 & 180 & 71.09 ± 9.60 & 46.96\% & 1060 ± 116 \\
 MIRIAD & 705 & 69 & 69.65 ± 6.88 & 55.51\% & 1039 ± 115 \\ 
 % NIFD & 637 & 303 &  64.73 ± 7.42 & 46.31\% & 1048 ± 167\\ 
 PPMI & 2032 & 1306 & 63.29 ± 9.58 & 40.59\% & 1119 ± 157 \\ 
-OpenNeuro & 163 & 163 & 6.67 ± 2.47 & 46.01\% & 1195 ± 144 \\ 
+OpenNeuro & 163 & 163 & 31.4 ± 12.4$^{\ddagger}$ & 46.01\% & 1195 ± 144 \\ 
 EPISURG & 268 & 268 & NA & NA & 1102 ± 133 \\ 
 UCSF-PDGM & 1980 & 501 & 56.87 ± 15.02 & 40.32\% & NA \\ 
 BraTS & 2502 & 1251 & NA & NA & 1103 ± 136 \\ 
@@ -294,7 +294,7 @@ The models are trained to perform the following seven tasks. The results are sho
 The training cohort consists of n=1,453 participants from ADNI~\citep{petersen2010alzheimer}. Evaluation was carried out on an internal test cohort extracted from ADNI (n=364 participants), and seven external cohorts, extracted from NACC~\citep{beekly2007national} (n=4,926), AIBL~\citep{ellis2006australian} (n=664), MIRIAD~\citep{malone2013miriad} (n=69), and OASIS-1 (n=416), OASIS-2 (n=150), OASIS-3 (n=1,044) and OASIS-4 (n=180)~\citep{lamontagne2019oasis,marcus2010open, marcus2007open} (numbers of participants).
 For the internal test cohort and six external cohorts, ASP ViT has the highest macro-AUC, but the difference with respect to the CNN and the anatomical logistic regression model is only statistically significant for OASIS 2. We didn't apply BrainIAC to this task because its pretraining cohort includes several of our external test cohorts.
 \item \textbf{Diagnostics of Parkinson's disease:} The goal is to distinguish between patients with Parkinson's and healthy controls. A training cohort (n=1,572 scans) and an internal test cohort (n=460 scans) were extracted from PPMI~\citep{marek2011parkinson}, with no participant in both. The Pretrained ViT achieves the highest AUC, but the difference is only statistically significant with respect to BrainIAC. 
-\item \textbf{Detection of tumor IDH mutations:} The goal is to identify brain tumors with Isocitrate Dehydrogenase (IDH) mutation. A training cohort (n=1,874 scans) and an internal test cohort (n=106 scans) were extracted from UCSF-PDGM~\citep{calabrese2022university}, which contains labels obtained via genetic sequencing of tissue acquired during biopsy or resection. Native and contrast-enhanced T1-weighted scans are used as separate single-channel inputs, and predictions are averaged per participant. ASP ViT achieves the highest AUC, but the difference with the remaining models is not statistically significant. 
+\item \textbf{Detection of tumor IDH mutations:} The goal is to identify brain tumors with Isocitrate Dehydrogenase (IDH) mutation. A training cohort (n=1,874 scans) and an internal test cohort (n=106 scans) were extracted from UCSF-PDGM~\citep{calabrese2022university}, which contains labels obtained via genetic sequencing of tissue acquired during biopsy or resection. The T1-weighted scans, native or contrast-enhanced, are used as separate single-channel inputs, and predictions are averaged per participant. ASP ViT achieves the highest AUC, but the difference with the remaining models is not statistically significant. 
 \item \textbf{Diagnostics of epilepsy:} The goal is to distinguish between patients with epilepsy and healthy controls. A training cohort (n=82 participants) and an internal test cohort (n=81 participants) were extracted from OpenNeuro~\citep{schuch2023open}. The models were also applied to Episurg  \citep{perez2021self}, an independent cohort containing only epilepsy cases (n=268 participants). For an external AUROC, the EPISURG patients were combined with the healthy controls of the OpenNeuro test cohort, none of whom was used for training. 
 %For cross-dataset evaluation, the Episurg  \citep{perez2021self} epilepsy cases (n=268) were evaluated against the healthy-control group from OpenNeuro, since Episurg does not contain healthy controls. 
 ASP ViT achieves the highest AUC (0.751, 95\% CI 0.64--0.86, followed by 0.739 for the Pretrained ViT), but the difference with the remaining models is not statistically significant. On the external evaluation, ASP ViT reaches an AUROC of 0.872 (Supplementary Table~\ref{tab:sc_LoRA_classification}). We could not apply the CNN to this task due to the limited training data.
@@ -803,7 +803,7 @@ We include all available T1 structural MRI images for all participants as of the
 \textbf{EPISURG}\citep{perez2021self}: EPISURG is a clinical dataset of T1-weighted magnetic resonance images (MRI) from 430 epileptic patients who underwent resective brain surgery. All preoperative scans available (n=268) were included in this study as an external validation of model performance. 
 
 
-\textbf{University of California San Francisco Preoperative Diffuse Glioma (UCSF-PDGM)}\citep{calabrese2022university}. The publicly available MRI dataset, consisting of 501 patients with grade 2–4 diffuse gliomas, includes standardized 3-T three-dimensional preoperative MRI protocol neuroimaging data, tumor genetic data, and treatment and survival data. We focus on T1 without and with contrast enhancing(CE) agent, as well as the tumor genetic data for our analysis.
+\textbf{University of California San Francisco Preoperative Diffuse Glioma (UCSF-PDGM)}\citep{calabrese2022university}. The publicly available MRI dataset, consisting of 501 patients with grade 2–4 diffuse gliomas, includes standardized 3-T three-dimensional preoperative MRI protocol neuroimaging data, tumor genetic data, and treatment and survival data. We use native and contrast-enhanced T1-weighted scans, as well as the tumor genetic data, for our analysis.
 
 
 \textbf{Brain Tumor Segmentation (BraTS) Continuous Challenge}\citep{baid2021rsna, menze2014multimodal, bakas2017advancing}: The challenge seeks to identify state-of-the-art segmentation algorithms for brain diffuse glioma patients and their sub-regions. We include T1 MRI scans from BraTS 2023 Adult Glioma challenge training cohort. Each subject received two T1 scans, one with contrast enhancing(CE) agent, one without. All the imaging datasets have been annotated manually by experienced neuro-radiologists. Annotations comprise the enhancing tumor (ET — label 3), the peritumoral edematous/invaded tissue (ED — label 2), and the necrotic tumor core (NCR — label 1). Enhancing tumour refers to regions with visible enhancement on a T1CE sequence after gadolinium administration. Non-enhancing tumour/necrotic tumour core refers to the part of the tumour that does not enhance after gadolinium, typically deep to the enhancement, while oedema/invaded tissue refers to the peritumoral oedematous and/or infiltrated brain parenchyma, typified by hyperintensity on T2 and FLAIR sequences.
@@ -836,7 +836,7 @@ OASIS4 & 181 & 180 & 71.09 ± 9.60 & 46.96\% & 1060 ± 116 \\
 MIRIAD & 705 & 69 & 69.65 ± 6.88 & 55.51\% & 1039 ± 115 \\ 
 % NIFD & 637 & 303 &  64.73 ± 7.42 & 46.31\% & 1048 ± 167\\ 
 PPMI & 2032 & 1306 & 63.29 ± 9.58 & 40.59\% & 1119 ± 157 \\ 
-OpenNeuro & 163 & 163 & 6.67 ± 2.47 & 46.01\% & 1195 ± 144 \\ 
+OpenNeuro & 163 & 163 & 31.4 ± 12.4$^{\ddagger}$ & 46.01\% & 1195 ± 144 \\ 
 EPISURG & 268 & 268 & NA & NA & 1102 ± 133 \\ 
 UCSF-PDGM & 1980 & 501 & 56.87 ± 15.02 & 40.32\% & NA \\ 
 BraTS & 2502 & 1251 & NA & NA & 1103 ± 136 \\ 
@@ -853,7 +853,7 @@ ATLAS & 655 & 655$^{\dagger}$ & NA & NA & 1445 ± 124 \\ \hline
     \end{itemize}
 \end{minipage}
 
-\caption{Dataset distribution in BrainATLAS. We include a total of 18 distinct neuroimaging datasets from diverse populations. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites.}
+\caption{Dataset distribution in BrainATLAS. We include a total of 18 distinct neuroimaging datasets from diverse populations. $^{\dagger}$ATLAS R2.0 contains one scan per participant, acquired at 33 sites. $^{\ddagger}$Estimated from the 5-year age categories provided with the dataset.}
 \label{tab:BrainATLAS_datasets}
 \end{table}
 
@@ -1496,7 +1496,7 @@ ADNI & Soft &
 \makecell{0.8873\\{[0.8551, 0.9201]}} &
 \makecell{0.7445\\{[0.7099, 0.7742]}} &
 \makecell{0.6926\\{[0.6532, 0.7389]}} &
-\makecell{0.7586\\{[0.7279, 0.7874]}}\\
+0.7748\\
 ADNI & Rigid &
 \makecell{0.8442\\{[0.8165, 0.8762]}} &
 \makecell{0.7184\\{[0.6887, 0.7412]}} &
